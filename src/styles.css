@@ -21,8 +21,8 @@ button { font: inherit; }
 .site-shell { min-height: 100vh; overflow: hidden; background: #faf8f3 url('/images/ivory-marble.webp') center top / 1100px auto repeat; }
 .site-header { height: 88px; padding: 0 clamp(22px, 7vw, 108px); display: flex; align-items: center; justify-content: space-between; background: rgba(255,253,249,.88); backdrop-filter: blur(8px); border-bottom: 1px solid rgba(173,145,98,.18); position: relative; z-index: 5; }
 .brand { border: 0; background: none; color: var(--gold-dark); cursor: pointer; display: grid; justify-items: center; gap: 1px; padding: 0; }
-.brand-mark { font: 500 34px/.85 var(--serif); letter-spacing: -5px; padding-right: 5px; }
-.brand-mark span { font-style: italic; }
+.brand-logo { display: block; width: 66px; height: 54px; object-fit: contain; }
+
 .brand-caption { font-size: 8px; letter-spacing: 2.5px; margin-top: 7px; }
 .main-nav { display: flex; align-items: center; gap: clamp(15px, 2.5vw, 36px); }
 .main-nav button { border: 0; background: none; color: #74695c; font-size: 14px; letter-spacing: 1.1px; text-transform: uppercase; cursor: pointer; padding: 10px 0; }
@@ -34,8 +34,8 @@ button { font: inherit; }
 .hero::after { inset: 31px; border-color: rgba(173,145,98,.17); }
 .hero-content { position: relative; z-index: 1; padding: 70px 20px; }
 .eyebrow { font-size: 11px; letter-spacing: 3px; color: var(--gold-dark); text-transform: uppercase; margin: 0 0 22px; }
-.hero-monogram { font: 500 68px/.95 var(--serif); color: var(--gold); letter-spacing: -9px; padding-right: 9px; margin: 26px 0 15px; }
-.hero-monogram span { font-style: italic; }
+.hero-monogram-image { display: block; width: 148px; height: 132px; object-fit: contain; margin: 8px auto 16px; }
+
 .hero-intro { font: italic 19px var(--serif); color: var(--muted); margin: 0 0 4px; }
 .hero h1 { font: 400 clamp(58px, 9vw, 104px)/.98 var(--serif); color: #665847; margin: 0; letter-spacing: -2px; }
 .hero h1 i { color: var(--gold); font-weight: 400; }
@@ -61,8 +61,8 @@ button { font: inherit; }
 .button-gold { display: inline-flex; align-items: center; justify-content: center; gap: 12px; border: 0; background: var(--gold); color: white; padding: 15px 23px; font-size: 14px; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; transition: background .2s; }
 .button-gold:hover { background: var(--gold-dark); }
 .site-footer { background: #e9e1d4; padding: 36px 20px; text-align: center; color: #827462; }
-.footer-monogram { font: 500 34px var(--serif); letter-spacing: -5px; color: var(--gold-dark); padding-right: 5px; }
-.footer-monogram span { font-style: italic; }
+.footer-logo { display: block; width: 74px; height: 64px; object-fit: contain; margin: 0 auto; }
+
 .site-footer p { font: italic 18px var(--serif); margin: 8px 0; }
 .site-footer > span { font-size: 8px; letter-spacing: 2px; text-transform: uppercase; }
 .event-detail { text-align: center; min-height: 68vh; }
