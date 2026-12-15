@@ -20,7 +20,7 @@ function App() {
     <div className="site-shell">
       <header className="site-header">
         <button className="brand" onClick={() => navigate('home')} aria-label="Riya and Guvraj home">
-          <span className="brand-mark">G<span>R</span></span>
+          <img className="brand-logo" src="/images/gr-monogram-transparent.webp" alt="" />
           <span className="brand-caption">RIYA & GUVRAJ</span>
         </button>
         <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">
@@ -44,7 +44,7 @@ function App() {
       </main>
 
       <footer className="site-footer">
-        <div className="footer-monogram">G<span>R</span></div>
+        <img className="footer-logo" src="/images/gr-monogram-transparent.webp" alt="GR" />
         <p>With love, Riya & Guvraj</p>
         <span>{weddingDetails.dateRange}</span>
       </footer>
@@ -59,7 +59,7 @@ function HomePage({ onNavigate }: { onNavigate: (page: Page) => void }) {
         <div className="hero-wash" />
         <div className="hero-content">
           <p className="eyebrow">TOGETHER WITH OUR FAMILIES</p>
-          <div className="hero-monogram">G<span>R</span></div>
+          <img className="hero-monogram-image" src="/images/gr-monogram-transparent.webp" alt="G R" />
           <p className="hero-intro">joyfully invite you to celebrate</p>
           <h1>Riya <i>&</i> Guvraj</h1>
           <div className="gold-rule"><span>✦</span></div>
