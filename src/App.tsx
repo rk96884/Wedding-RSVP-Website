@@ -89,7 +89,7 @@ function HomePage({ onNavigate }: { onNavigate: (page: Page) => void }) {
       <section className="rsvp-banner">
         <p className="eyebrow">WE HOPE YOU CAN JOIN US</p>
         <h2>Kindly let us know</h2>
-        <p>We would be honoured to celebrate with you.</p>
+        <p>Your presence would mean so much to us. Please let us know if you can join us in celebrating.</p>
         <button className="button-gold" onClick={() => onNavigate('rsvp')}>Respond to invitation <ArrowRight size={16} /></button>
       </section>
     </>
