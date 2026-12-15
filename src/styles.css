@@ -34,38 +34,38 @@ button { font: inherit; }
 .hero::after { inset: 31px; border-color: rgba(173,145,98,.17); }
 .hero-content { position: relative; z-index: 1; padding: 70px 20px; }
 .eyebrow { font-size: 14px; letter-spacing: 2.6px; color: var(--gold-dark); text-transform: uppercase; margin: 0 0 22px; }
-.hero-monogram-image { display: block; width: 156px; height: 140px; object-fit: contain; margin: 8px auto 16px; filter: brightness(.58) contrast(1.35) saturate(1.15); }
+.hero-monogram-image { display: block; width: 174px; height: 152px; object-fit: contain; margin: 8px auto 16px; filter: brightness(.58) contrast(1.35) saturate(1.15); }
 
 .hero-intro { font: italic 19px var(--serif); color: var(--muted); margin: 0 0 4px; }
 .hero h1 { font: 400 clamp(58px, 9vw, 104px)/.98 var(--serif); color: #665847; margin: 0; letter-spacing: -2px; }
 .hero h1 i { color: var(--gold); font-weight: 400; }
 .gold-rule { display: flex; align-items: center; gap: 13px; justify-content: center; color: var(--gold); margin: 25px auto; width: 180px; }
 .gold-rule::before, .gold-rule::after { content: ''; height: 1px; background: #c7b28f; flex: 1; }
-.hero-date { font: 500 13px 'DM Sans', sans-serif; letter-spacing: 3px; color: #766a5b; text-transform: uppercase; }
-.text-link { display: inline-flex; align-items: center; gap: 10px; border: 0; background: none; color: var(--gold-dark); font-size: 11px; letter-spacing: 2px; margin-top: 43px; cursor: pointer; }
+.hero-date { font: 500 15px 'DM Sans', sans-serif; letter-spacing: 3px; color: #766a5b; text-transform: uppercase; }
+.text-link { display: inline-flex; align-items: center; gap: 10px; border: 0; background: none; color: var(--gold-dark); font-size: 13px; letter-spacing: 2px; margin-top: 43px; cursor: pointer; }
 .hero-side-note { position: absolute; right: 48px; bottom: 52px; writing-mode: vertical-rl; font-size: 8px; letter-spacing: 2px; color: #98866c; }
 .section-wrap { max-width: 1120px; margin: 0 auto; padding: 105px 32px; }
 .welcome-section { text-align: center; }
 .welcome-section h2, .rsvp-banner h2 { font: 400 clamp(38px, 5vw, 54px)/1.05 var(--serif); color: #645746; margin: 0 0 18px; }
 .section-copy { max-width: 590px; margin: 0 auto; color: var(--muted); font-size: 17px; line-height: 1.85; }
 .event-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 54px; text-align: left; }
-.event-card { position: relative; isolation: isolate; background: linear-gradient(to bottom, transparent 0 88px, #fff 88px 100%); border: 0; border-bottom: 1px solid var(--line); padding: 92px 25px 30px; min-height: 298px; display: flex; flex-direction: column; align-items: flex-start; color: var(--ink); cursor: pointer; text-align: left; transition: transform .2s, border-color .2s; }
+.event-card { position: relative; isolation: isolate; background: linear-gradient(to bottom, transparent 0 88px, #fff 88px 100%); border: 0; border-bottom: 1px solid var(--line); padding: 96px 27px 32px; min-height: 316px; display: flex; flex-direction: column; align-items: flex-start; color: var(--ink); cursor: pointer; text-align: left; transition: transform .2s, border-color .2s; }
 .event-card::before { content: ''; position: absolute; z-index: 1; top: 0; left: 0; right: 0; height: 88px; background: url('/images/indian-invitation-ornate-arch.webp') center top / 100% 88px no-repeat; pointer-events: none; }
 .event-card > * { position: relative; z-index: 2; }
 
 .event-card:hover { transform: translateY(-4px); border-color: var(--gold); }
 .event-card:hover::before { filter: saturate(1.25); }
 .card-number { color: var(--gold); font: italic 22px var(--serif); }
-.card-title { font: 500 30px var(--serif); color: #675844; margin: 15px 0 7px; }
-.card-date, .card-venue { font-size: 16px; color: var(--muted); line-height: 1.8; }
+.card-title { font: 500 32px var(--serif); color: #675844; margin: 15px 0 7px; }
+.card-date, .card-venue { font-size: 17px; color: var(--muted); line-height: 1.8; }
 .card-venue { display: flex; align-items: center; gap: 5px; margin-top: 5px; }
-.card-more { display: flex; align-items: center; gap: 8px; color: var(--gold-dark); font-size: 12px; letter-spacing: 1.5px; margin-top: auto; padding-top: 24px; }
+.card-more { display: flex; align-items: center; gap: 8px; color: var(--gold-dark); font-size: 13px; letter-spacing: 1.5px; margin-top: auto; padding-top: 24px; }
 .rsvp-banner { text-align: center; background: #eee7da; padding: 78px 20px 85px; }
 .rsvp-banner p:not(.eyebrow) { font-size: 16px; color: var(--muted); margin: 0 0 25px; }
-.button-gold { display: inline-flex; align-items: center; justify-content: center; gap: 12px; border: 0; background: var(--gold); color: white; padding: 15px 23px; font-size: 14px; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; transition: background .2s; }
+.button-gold { display: inline-flex; align-items: center; justify-content: center; gap: 12px; border: 0; background: var(--gold); color: white; min-height: 48px; padding: 15px 26px; font-size: 15px; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; transition: background .2s; }
 .button-gold:hover { background: var(--gold-dark); }
 .site-footer { background: #e9e1d4; padding: 36px 20px; text-align: center; color: #827462; }
-.footer-logo { display: block; width: 74px; height: 64px; object-fit: contain; margin: 0 auto; filter: brightness(.62) contrast(1.28) saturate(1.12); }
+.footer-logo { display: block; width: 82px; height: 70px; object-fit: contain; margin: 0 auto; filter: brightness(.62) contrast(1.28) saturate(1.12); }
 
 .site-footer p { font: italic 18px var(--serif); margin: 8px 0; }
 .site-footer > span { font-size: 8px; letter-spacing: 2px; text-transform: uppercase; }
@@ -114,10 +114,10 @@ button { font: inherit; }
   .hero-side-note { right: 24px; bottom: 35px; font-size: 7px; }
   .section-wrap { padding: 75px 23px; }
   .event-cards { grid-template-columns: 1fr; gap: 12px; margin-top: 38px; }
-  .event-card { min-height: 250px; padding-top: 92px; }
+  .event-card { min-height: 268px; padding: 94px 24px 28px; }
   .event-info-grid { grid-template-columns: 1fr; gap: 35px; margin: 45px auto 35px; padding: 32px 0; }
   .event-detail h1, .rsvp-intro h1 { font-size: 52px; }
-  .eyebrow { font-size: 12px; letter-spacing: 2.2px; }
+  .eyebrow { font-size: 13px; letter-spacing: 2px; }
   .event-date { font-size: 17px; }
   .event-time { font-size: 22px; }
   .schedule-row { grid-template-columns: 105px 1fr; gap: 10px; font-size: 17px; }
