@@ -33,7 +33,7 @@ button { font: inherit; }
 .hero::before, .hero::after { content: ''; position: absolute; inset: 24px; border: 1px solid rgba(173,145,98,.38); pointer-events: none; }
 .hero::after { inset: 31px; border-color: rgba(173,145,98,.17); }
 .hero-content { position: relative; z-index: 1; padding: 70px 20px; }
-.eyebrow { font-size: 11px; letter-spacing: 3px; color: var(--gold-dark); text-transform: uppercase; margin: 0 0 22px; }
+.eyebrow { font-size: 14px; letter-spacing: 2.6px; color: var(--gold-dark); text-transform: uppercase; margin: 0 0 22px; }
 .hero-monogram-image { display: block; width: 156px; height: 140px; object-fit: contain; margin: 8px auto 16px; filter: brightness(.58) contrast(1.35) saturate(1.15); }
 
 .hero-intro { font: italic 19px var(--serif); color: var(--muted); margin: 0 0 4px; }
@@ -42,7 +42,7 @@ button { font: inherit; }
 .gold-rule { display: flex; align-items: center; gap: 13px; justify-content: center; color: var(--gold); margin: 25px auto; width: 180px; }
 .gold-rule::before, .gold-rule::after { content: ''; height: 1px; background: #c7b28f; flex: 1; }
 .hero-date { font: 500 13px 'DM Sans', sans-serif; letter-spacing: 3px; color: #766a5b; text-transform: uppercase; }
-.text-link { display: inline-flex; align-items: center; gap: 10px; border: 0; background: none; color: var(--gold-dark); font-size: 9px; letter-spacing: 2px; margin-top: 43px; cursor: pointer; }
+.text-link { display: inline-flex; align-items: center; gap: 10px; border: 0; background: none; color: var(--gold-dark); font-size: 11px; letter-spacing: 2px; margin-top: 43px; cursor: pointer; }
 .hero-side-note { position: absolute; right: 48px; bottom: 52px; writing-mode: vertical-rl; font-size: 8px; letter-spacing: 2px; color: #98866c; }
 .section-wrap { max-width: 1120px; margin: 0 auto; padding: 105px 32px; }
 .welcome-section { text-align: center; }
@@ -55,7 +55,7 @@ button { font: inherit; }
 .card-title { font: 500 30px var(--serif); color: #675844; margin: 15px 0 7px; }
 .card-date, .card-venue { font-size: 16px; color: var(--muted); line-height: 1.8; }
 .card-venue { display: flex; align-items: center; gap: 5px; margin-top: 5px; }
-.card-more { display: flex; align-items: center; gap: 8px; color: var(--gold-dark); font-size: 10px; letter-spacing: 1.5px; margin-top: auto; padding-top: 24px; }
+.card-more { display: flex; align-items: center; gap: 8px; color: var(--gold-dark); font-size: 12px; letter-spacing: 1.5px; margin-top: auto; padding-top: 24px; }
 .rsvp-banner { text-align: center; background: #eee7da; padding: 78px 20px 85px; }
 .rsvp-banner p:not(.eyebrow) { font-size: 16px; color: var(--muted); margin: 0 0 25px; }
 .button-gold { display: inline-flex; align-items: center; justify-content: center; gap: 12px; border: 0; background: var(--gold); color: white; padding: 15px 23px; font-size: 14px; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; transition: background .2s; }
@@ -102,6 +102,7 @@ button { font: inherit; }
   .event-card { min-height: 205px; }
   .event-info-grid { grid-template-columns: 1fr; gap: 35px; margin: 45px auto 35px; padding: 32px 0; }
   .event-detail h1, .rsvp-intro h1 { font-size: 52px; }
+  .eyebrow { font-size: 12px; letter-spacing: 2.2px; }
   .event-date { font-size: 17px; }
   .event-time { font-size: 22px; }
   .schedule-row { grid-template-columns: 105px 1fr; gap: 10px; font-size: 17px; }
