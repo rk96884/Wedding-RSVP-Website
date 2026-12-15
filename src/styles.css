@@ -18,7 +18,7 @@
 html { scroll-behavior: smooth; }
 body { margin: 0; min-width: 320px; }
 button { font: inherit; }
-.site-shell { min-height: 100vh; overflow: hidden; background: #faf8f3 url('/images/ivory-marble.svg') center top / 1100px auto repeat; }
+.site-shell { min-height: 100vh; overflow: hidden; background: #faf8f3 url('/images/ivory-marble.webp') center top / 1100px auto repeat; }
 .site-header { height: 88px; padding: 0 clamp(22px, 7vw, 108px); display: flex; align-items: center; justify-content: space-between; background: rgba(255,253,249,.88); backdrop-filter: blur(8px); border-bottom: 1px solid rgba(173,145,98,.18); position: relative; z-index: 5; }
 .brand { border: 0; background: none; color: var(--gold-dark); cursor: pointer; display: grid; justify-items: center; gap: 1px; padding: 0; }
 .brand-mark { font: 500 34px/.85 var(--serif); letter-spacing: -5px; padding-right: 5px; }
