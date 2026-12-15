@@ -118,6 +118,7 @@ button { font: inherit; }
   .event-info-grid { grid-template-columns: 1fr; gap: 35px; margin: 45px auto 35px; padding: 32px 0; }
   .event-detail h1, .rsvp-intro h1 { font-size: 52px; }
   .eyebrow { font-size: 13px; letter-spacing: 2px; }
+  .hero-monogram-image { margin-top: 28px; }
   .event-date { font-size: 17px; }
   .event-time { font-size: 22px; }
   .schedule-row { grid-template-columns: 105px 1fr; gap: 10px; font-size: 17px; }
