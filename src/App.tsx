@@ -23,10 +23,10 @@ function App() {
           <img className="brand-logo" src="/images/gr-monogram-transparent.webp" alt="" />
           <span className="brand-caption">RIYA & GUVRAJ</span>
         </button>
-        <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">
+        <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen} aria-controls="primary-navigation">
           {menuOpen ? <X /> : <Menu />}
         </button>
-        <nav className={menuOpen ? 'main-nav is-open' : 'main-nav'}>
+        <nav id="primary-navigation" className={menuOpen ? 'main-nav is-open' : 'main-nav'} aria-label="Main navigation">
           <button className={page === 'home' ? 'active' : ''} onClick={() => navigate('home')}>Home</button>
           {events.map((event) => (
             <button key={event.id} className={page === event.id ? 'active' : ''} onClick={() => navigate(event.id)}>
