@@ -98,7 +98,6 @@ function EventPage({ event, onRsvp }: { event: WeddingEvent; onRsvp: () => void 
 function RsvpPage({ household, responses, setResponses, onHouseholdVerified, onClearHousehold }: { household: Household | null; responses: Record<string, GuestResponse>; setResponses: Dispatch<SetStateAction<Record<string, GuestResponse>>>; onHouseholdVerified: (household: Household | null) => void; onClearHousehold: () => void }) {
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
-  const [responses, setResponses] = useState<Record<string, GuestResponse>>({});
   const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const deadline = new Date(`${weddingDetails.rsvpDeadline}T23:59:59`);
