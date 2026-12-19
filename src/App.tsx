@@ -53,7 +53,7 @@ function App() {
       <main>
         {page === 'home' && <HomePage onNavigate={navigate} visibleEvents={visibleEvents} isVerified={Boolean(verifiedHousehold)} />}
         {activeEvent && <EventPage event={activeEvent} onRsvp={() => navigate('rsvp')} />}
-        {page === 'rsvp' && <RsvpPage household={verifiedHousehold} onHouseholdVerified={(household) => { setVerifiedHousehold(household); navigate('home'); }} onClearHousehold={() => { setVerifiedHousehold(null); navigate('rsvp'); }} />}
+        {page === 'rsvp' && <RsvpPage household={verifiedHousehold} responses={responses} setResponses={setResponses} onHouseholdVerified={(household) => { setVerifiedHousehold(household); navigate('home'); }} onClearHousehold={() => { setVerifiedHousehold(null); navigate('rsvp'); }} />}
       </main>
       {verifiedHousehold && <footer className="site-footer">
         <img className="footer-logo" src="/images/gr-monogram-transparent.webp" alt="GR" />
@@ -95,7 +95,7 @@ function EventPage({ event, onRsvp }: { event: WeddingEvent; onRsvp: () => void 
   </section>;
 }
 
-function RsvpPage({ household, onHouseholdVerified, onClearHousehold }: { household: Household | null; onHouseholdVerified: (household: Household | null) => void; onClearHousehold: () => void }) {
+function RsvpPage({ household, responses, setResponses, onHouseholdVerified, onClearHousehold }: { household: Household | null; responses: Record<string, GuestResponse>; setResponses: React.Dispatch<React.SetStateAction<Record<string, GuestResponse>>>; onHouseholdVerified: (household: Household | null) => void; onClearHousehold: () => void }) {
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
   const [responses, setResponses] = useState<Record<string, GuestResponse>>({});
@@ -138,7 +138,7 @@ function RsvpPage({ household, onHouseholdVerified, onClearHousehold }: { househ
     <h1>{household ? 'Your presence would mean so much' : 'Enter your invitation'}</h1><div className="gold-rule"><span>✦</span></div>
     <p className="section-copy">Please enter the full name of a household member and the unique reference code from your invitation to enter the wedding website. You’ll then see the celebrations your household is invited to and can submit your RSVP.</p>
     <div className="rsvp-security-note"><ShieldCheck size={19} /><span>Your invitation details are checked privately. Please keep your household code safe.</span></div>
-    {isClosed ? <div className="rsvp-closed"><strong>Online RSVPs have now closed.</strong><span>Please contact the wedding hosts if you need to make a change.</span></div> : <>
+    {isClosed && household ? <div className="rsvp-closed"><strong>Online RSVPs have now closed.</strong><span>Please contact the wedding hosts if you need to make a change.</span></div> : <>
       {!household && <form className="lookup-form" onSubmit={lookup}>
         <label htmlFor="guest-name">Full name of person registering</label><input id="guest-name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="Enter full name" required />
         <label htmlFor="household-code">Household reference code</label><input id="household-code" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} autoComplete="off" placeholder="e.g. DEMO-2027" required />
@@ -147,7 +147,7 @@ function RsvpPage({ household, onHouseholdVerified, onClearHousehold }: { househ
       </form>}
       {error && <p className="form-error" role="alert">{error}</p>}
       {household && <>
-        <div className="household-heading"><div><p className="eyebrow">INVITATION FOUND</p><h2>Welcome, {household.members.find((member) => member.name.toLocaleLowerCase() === name.trim().replace(/\s+/g, ' ').toLocaleLowerCase())?.name}</h2><p>{household.members.length} household members included</p></div>
+        <div className="household-heading"><div><p className="eyebrow">INVITATION FOUND</p><h2>Welcome, {household.registrant}</h2><p>{household.members.length} household members included</p></div>
           <button className="back-link" type="button" onClick={() => { onClearHousehold(); setSubmitted(false); setError(''); }}> <ChevronLeft size={16} /> Change details</button></div>
         {submitted ? <div className="rsvp-success"><CheckCircle2 size={34} /><h2>Thank you for responding</h2><p>Your sample responses have been recorded on this preview screen. No information has been sent or saved.</p><button className="button-gold" type="button" onClick={() => setSubmitted(false)}>Review responses</button></div> :
           <form className="responses-form" onSubmit={submit}>
