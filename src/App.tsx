@@ -160,10 +160,11 @@ function RsvpPage() {
                     <label className={response.attendance === 'yes' ? 'choice selected' : 'choice'}><input type="radio" name={key} value="yes" checked={response.attendance === 'yes'} onChange={() => updateResponse(key, { attendance: 'yes' })} required /> Yes</label>
                     <label className={response.attendance === 'no' ? 'choice selected' : 'choice'}><input type="radio" name={key} value="no" checked={response.attendance === 'no'} onChange={() => updateResponse(key, { attendance: 'no' })} /> No</label>
                   </fieldset>
-                  <label className="allergy-label" htmlFor={`allergy-${key}`}>Allergies or dietary requirements <span>(optional)</span></label>
-                  <textarea id={`allergy-${key}`} rows={2} value={response.allergies} onChange={(e) => updateResponse(key, { allergies: e.target.value })} placeholder="Please tell us about any allergies or dietary requirements." />
+
                 </div>;
               })}
+              <label className="allergy-label" htmlFor={`allergy-${guest.id}`}>Allergies or dietary requirements <span>(optional)</span></label>
+              <textarea id={`allergy-${guest.id}`} rows={2} value={responses[guest.id]?.allergies ?? ''} onChange={(e) => updateResponse(guest.id, { allergies: e.target.value })} placeholder="Please tell us about any allergies or dietary requirements." />
             </article>)}
             {error && <p className="form-error" role="alert">{error}</p>}
             <p className="form-hint">You can return using the same name and household code to amend your response before 1 September 2027.</p>
