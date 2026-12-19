@@ -26,7 +26,7 @@ const demoHouseholds: Household[] = [
 ];
 
 function App() {
-  const [page, setPage] = useState<Page>('home');
+  const [page, setPage] = useState<Page>('rsvp');
   const [menuOpen, setMenuOpen] = useState(false);
   const [verifiedHousehold, setVerifiedHousehold] = useState<Household | null>(null);
   const navigate = (next: Page) => {
@@ -41,24 +41,24 @@ function App() {
           <img className="brand-logo" src="/images/gr-monogram-transparent.webp" alt="" />
           <span className="brand-caption">RIYA & GUVRAJ</span>
         </button>
-        <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen} aria-controls="primary-navigation">
+        {verifiedHousehold && <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen} aria-controls="primary-navigation">
           {menuOpen ? <X /> : <Menu />}
-        </button>
-        <nav id="primary-navigation" className={menuOpen ? 'main-nav is-open' : 'main-nav'} aria-label="Main navigation">
+        </button>}
+        {verifiedHousehold && <nav id="primary-navigation" className={menuOpen ? 'main-nav is-open' : 'main-nav'} aria-label="Main navigation">
           <button className={page === 'home' ? 'active' : ''} onClick={() => navigate('home')}>Home</button>
           {visibleEvents.map((event) => <button key={event.id} className={page === event.id ? 'active' : ''} onClick={() => navigate(event.id)}>{event.id === 'anand-karaj' ? 'Anand Karaj' : event.id === 'reception' ? 'Reception' : 'Jaggo'}</button>)}
           <button className="nav-rsvp" onClick={() => navigate('rsvp')}>RSVP <ArrowRight size={15} /></button>
-        </nav>
+        </nav>}
       </header>
       <main>
         {page === 'home' && <HomePage onNavigate={navigate} visibleEvents={visibleEvents} isVerified={Boolean(verifiedHousehold)} />}
         {activeEvent && <EventPage event={activeEvent} onRsvp={() => navigate('rsvp')} />}
-        {page === 'rsvp' && <RsvpPage household={verifiedHousehold} onHouseholdVerified={setVerifiedHousehold} onClearHousehold={() => { setVerifiedHousehold(null); navigate('home'); }} />}
+        {page === 'rsvp' && <RsvpPage household={verifiedHousehold} onHouseholdVerified={(household) => { setVerifiedHousehold(household); navigate('home'); }} onClearHousehold={() => { setVerifiedHousehold(null); navigate('rsvp'); }} />}
       </main>
-      <footer className="site-footer">
+      {verifiedHousehold && <footer className="site-footer">
         <img className="footer-logo" src="/images/gr-monogram-transparent.webp" alt="GR" />
         <p>With love, Riya & Guvraj</p><span>{weddingDetails.dateRange}</span>
-      </footer>
+      </footer>}
     </div>
   );
 }
@@ -135,15 +135,15 @@ function RsvpPage({ household, onHouseholdVerified, onClearHousehold }: { househ
 
   return <section className="rsvp-intro section-wrap">
     <p className="eyebrow">RIYA & GUVRAJ · OCTOBER 2027</p>
-    <h1>Your presence would mean so much</h1><div className="gold-rule"><span>✦</span></div>
-    <p className="section-copy">Please enter the full name of a household member and the unique reference code from your invitation. One person can respond for everyone included in the household.</p>
+    <h1>{household ? 'Your presence would mean so much' : 'Enter your invitation'}</h1><div className="gold-rule"><span>✦</span></div>
+    <p className="section-copy">Please enter the full name of a household member and the unique reference code from your invitation to enter the wedding website. You’ll then see the celebrations your household is invited to and can submit your RSVP.</p>
     <div className="rsvp-security-note"><ShieldCheck size={19} /><span>Your invitation details are checked privately. Please keep your household code safe.</span></div>
     {isClosed ? <div className="rsvp-closed"><strong>Online RSVPs have now closed.</strong><span>Please contact the wedding hosts if you need to make a change.</span></div> : <>
       {!household && <form className="lookup-form" onSubmit={lookup}>
         <label htmlFor="guest-name">Full name of person registering</label><input id="guest-name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="Enter full name" required />
         <label htmlFor="household-code">Household reference code</label><input id="household-code" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} autoComplete="off" placeholder="e.g. DEMO-2027" required />
-        <button className="button-gold" type="submit">Find my invitation <ArrowRight size={16} /></button>
-        <p className="form-hint">For this preview, use a sample code shown in the development notes.</p>
+        <button className="button-gold" type="submit">Enter website <ArrowRight size={16} /></button>
+        <p className="form-hint">For this preview, use one of the sample name and code combinations in the development notes.</p>
       </form>}
       {error && <p className="form-error" role="alert">{error}</p>}
       {household && <>
@@ -173,7 +173,7 @@ function RsvpPage({ household, onHouseholdVerified, onClearHousehold }: { househ
           </form>}
       </>}
     </>}
-    <div className="rsvp-notice"><CalendarDays size={20} /><div><strong>Kindly respond by 1 September 2027</strong><span>This is a provisional date and may be updated by the hosts.</span></div></div>
+    {household && <div className="rsvp-notice"><CalendarDays size={20} /><div><strong>Kindly respond by 1 September 2027</strong><span>This is a provisional date and may be updated by the hosts.</span></div></div>}
     <p className="demo-disclaimer">Preview only · Sample guest records · Responses are not saved or sent.</p>
   </section>;
 }
