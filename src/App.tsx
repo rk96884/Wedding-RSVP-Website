@@ -6,22 +6,22 @@ type Page = 'home' | WeddingEvent['id'] | 'rsvp';
 type Attendance = 'yes' | 'no' | '';
 type GuestResponse = { attendance: Attendance; allergies: string };
 
-type Guest = { id: string; name: string; invitedEvents: WeddingEvent['id'][] };
-type Household = { code: string; members: Guest[]; registrant: string };
+type Guest = { id: string; name: string };
+type Household = { code: string; members: Guest[]; registrant: string; invitedEvents: WeddingEvent['id'][] };
 
 const demoHouseholds: Household[] = [
-  { code: 'DEMO-2027', registrant: 'Amelia Shah', members: [
-    { id: 'g1', name: 'Amelia Shah', invitedEvents: ['jaggo', 'anand-karaj', 'reception'] },
-    { id: 'g2', name: 'Dev Shah', invitedEvents: ['jaggo', 'anand-karaj', 'reception'] },
-    { id: 'g3', name: 'Mira Shah', invitedEvents: ['jaggo', 'reception'] },
+  { code: 'DEMO-2027', registrant: 'Amelia Shah', invitedEvents: ['jaggo', 'anand-karaj', 'reception'], members: [
+    { id: 'g1', name: 'Amelia Shah' },
+    { id: 'g2', name: 'Dev Shah' },
+    { id: 'g3', name: 'Mira Shah' },
   ] },
-  { code: 'SAMPLE-82', registrant: 'Oliver Patel', members: [
-    { id: 'g4', name: 'Oliver Patel', invitedEvents: ['jaggo', 'reception'] },
-    { id: 'g5', name: 'Sofia Patel', invitedEvents: ['jaggo', 'reception'] },
+  { code: 'SAMPLE-82', registrant: 'Oliver Patel', invitedEvents: ['jaggo', 'reception'], members: [
+    { id: 'g4', name: 'Oliver Patel' },
+    { id: 'g5', name: 'Sofia Patel' },
   ] },
-  { code: 'TEST-4491', registrant: 'Priya Singh', members: [
-    { id: 'g6', name: 'Priya Singh', invitedEvents: ['anand-karaj'] },
-    { id: 'g7', name: 'Arjun Singh', invitedEvents: ['anand-karaj', 'reception'] },
+  { code: 'TEST-4491', registrant: 'Priya Singh', invitedEvents: ['anand-karaj'], members: [
+    { id: 'g6', name: 'Priya Singh' },
+    { id: 'g7', name: 'Arjun Singh' },
   ] },
 ];
 
@@ -32,7 +32,7 @@ function App() {
   const navigate = (next: Page) => {
     setPage(next); setMenuOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' });
   };
-  const visibleEvents = verifiedHousehold ? events.filter((event) => verifiedHousehold.members.some((guest) => guest.invitedEvents.includes(event.id))) : [];
+  const visibleEvents = verifiedHousehold ? events.filter((event) => verifiedHousehold.invitedEvents.includes(event.id)) : [];
   const activeEvent = visibleEvents.find((event) => event.id === page);
   return (
     <div className="site-shell">
@@ -122,12 +122,12 @@ function RsvpPage({ household, onHouseholdVerified, onClearHousehold }: { househ
     setResponses((current) => ({ ...current, [guestId]: { attendance: '', allergies: '', ...current[guestId], ...patch } }));
   };
 
-  const invitedEvents = useMemo(() => events.filter((event) => household?.members.some((guest) => guest.invitedEvents.includes(event.id))), [household]);
+  const invitedEvents = useMemo(() => events.filter((event) => household?.invitedEvents.includes(event.id)), [household]);
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!household || isClosed) return;
-    const incomplete = household.members.some((guest) => guest.invitedEvents.some((eventId) => !responses[`${guest.id}:${eventId}`]?.attendance));
+    const incomplete = household.members.some((guest) => household.invitedEvents.some((eventId) => !responses[`${guest.id}:${eventId}`]?.attendance));
     if (incomplete) { setError('Please select Yes or No for every event shown for each household member.'); return; }
     setError('');
     setSubmitted(true);
@@ -153,7 +153,7 @@ function RsvpPage({ household, onHouseholdVerified, onClearHousehold }: { househ
           <form className="responses-form" onSubmit={submit}>
             {household.members.map((guest) => <article className="guest-response-card" key={guest.id}>
               <h3>{guest.name}</h3>
-              {invitedEvents.filter((event) => guest.invitedEvents.includes(event.id)).map((event) => {
+              {invitedEvents.map((event) => {
                 const key = `${guest.id}:${event.id}`; const response = responses[key] ?? { attendance: '', allergies: '' };
                 return <div className="guest-event-response" key={event.id}>
                   <div className="response-event-title"><strong>{event.title}</strong><span>{event.date}</span></div>
