@@ -128,3 +128,47 @@ button { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+/* RSVP guest journey */
+.rsvp-security-note { display:flex; align-items:center; justify-content:center; gap:11px; max-width:620px; margin:25px auto 30px; color:var(--gold-dark); font-size:15px; }
+.lookup-form { max-width:510px; margin:34px auto 0; padding:32px; text-align:left; background:rgba(255,255,255,.78); border:1px solid var(--line); }
+.lookup-form label, .allergy-label { display:block; color:#675844; font-size:16px; font-weight:600; margin:0 0 7px; }
+.lookup-form input, .responses-form textarea { width:100%; border:1px solid #cfc3b0; background:#fffdfa; border-radius:0; color:var(--ink); font:inherit; font-size:17px; padding:13px 14px; outline-offset:3px; }
+.lookup-form input { margin-bottom:20px; min-height:52px; }
+.lookup-form .button-gold { width:100%; margin-top:8px; }
+.form-hint { color:var(--muted); font-size:14px; line-height:1.55; margin:17px 0 0; }
+.form-error { max-width:620px; margin:20px auto; padding:13px 16px; color:#8a3e35; background:#f8eae6; border-left:3px solid #b66b5e; text-align:left; font-size:15px; }
+.household-heading { display:flex; justify-content:space-between; align-items:center; gap:20px; max-width:850px; margin:48px auto 24px; text-align:left; border-bottom:1px solid var(--line); padding-bottom:20px; }
+.household-heading .eyebrow { margin-bottom:5px; font-size:12px; }
+.household-heading h2, .rsvp-success h2 { margin:0; color:#675844; font:500 34px/1.15 var(--serif); }
+.household-heading p:last-child { margin:5px 0 0; color:var(--muted); font-size:15px; }
+.back-link { display:inline-flex; align-items:center; gap:4px; border:0; background:none; color:var(--gold-dark); cursor:pointer; font-size:14px; white-space:nowrap; }
+.responses-form { max-width:850px; margin:0 auto; text-align:left; }
+.guest-response-card { background:rgba(255,255,255,.84); border:1px solid var(--line); padding:25px 28px; margin:18px 0; }
+.guest-response-card h3 { font:500 27px/1.2 var(--serif); color:#675844; margin:0 0 17px; }
+.guest-event-response { padding:17px 0; border-top:1px solid #e9e1d5; }
+.response-event-title { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-bottom:12px; }
+.response-event-title strong { color:#675844; font:500 22px/1.2 var(--serif); }
+.response-event-title span { color:var(--muted); font-size:14px; text-align:right; }
+.guest-event-response fieldset { border:0; padding:0; margin:0 0 16px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.guest-event-response legend { width:100%; color:var(--ink); font-size:15px; margin-bottom:8px; }
+.choice { display:inline-flex; align-items:center; gap:8px; border:1px solid #d8cdbd; padding:8px 17px; min-width:90px; cursor:pointer; color:#75695b; background:#fffdfa; }
+.choice.selected { border-color:var(--gold); background:#f3eee5; color:#715b38; }
+.choice input { accent-color:var(--gold-dark); width:17px; height:17px; }
+.allergy-label { margin-top:14px; font-size:15px; }
+.allergy-label span { color:var(--muted); font-weight:400; }
+.responses-form textarea { display:block; resize:vertical; min-height:72px; }
+.submit-rsvp { margin:14px 0 0; }
+.rsvp-success, .rsvp-closed { max-width:620px; margin:35px auto; padding:35px; background:#f0eadf; color:var(--gold-dark); text-align:center; }
+.rsvp-success h2 { margin:12px 0; }
+.rsvp-success p, .rsvp-closed span { display:block; color:var(--muted); margin:0 0 20px; }
+.rsvp-closed strong { display:block; font:500 27px var(--serif); margin-bottom:8px; }
+.demo-disclaimer { margin:30px auto 0; color:#9b9082; font-size:12px; letter-spacing:.4px; }
+@media (max-width:760px) {
+  .lookup-form { padding:24px 20px; }
+  .household-heading { align-items:flex-start; flex-direction:column; margin-top:38px; }
+  .guest-response-card { padding:21px 18px; }
+  .response-event-title { align-items:flex-start; flex-direction:column; gap:3px; }
+  .response-event-title span { text-align:left; }
+  .rsvp-security-note { align-items:flex-start; text-align:left; font-size:14px; }
+}
