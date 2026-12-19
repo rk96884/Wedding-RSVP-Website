@@ -136,7 +136,7 @@ function RsvpPage({ household, responses, setResponses, onHouseholdVerified, onC
   return <section className="rsvp-intro section-wrap">
     <p className="eyebrow">RIYA & GUVRAJ · OCTOBER 2027</p>
     <h1>{household ? 'Your presence would mean so much' : 'Enter your invitation'}</h1><div className="gold-rule"><span>✦</span></div>
-    <p className="section-copy">Please enter the full name of a household member and the unique reference code from your invitation to enter the wedding website. You’ll then see the celebrations your household is invited to and can submit your RSVP.</p>
+    <p className="section-copy">Please enter the full name of a household member and the unique reference code from your invitation to enter the wedding website. You’ll then see the celebrations your household is invited to and can respond to your invitation.</p>
     <div className="rsvp-security-note"><ShieldCheck size={19} /><span>Your invitation details are checked privately. Please keep your household code safe.</span></div>
     {isClosed && household ? <div className="rsvp-closed"><strong>Online RSVPs have now closed.</strong><span>Please contact the wedding hosts if you need to make a change.</span></div> : <>
       {!household && <form className="lookup-form" onSubmit={lookup}>
