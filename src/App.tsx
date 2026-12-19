@@ -37,7 +37,7 @@ function App() {
   return (
     <div className="site-shell">
       <header className="site-header">
-        <button className="brand" onClick={() => navigate('home')} aria-label="Riya and Guvraj home">
+        <button className="brand" onClick={() => navigate(verifiedHousehold ? 'home' : 'rsvp')} aria-label="Riya and Guvraj home">
           <img className="brand-logo" src="/images/gr-monogram-transparent.webp" alt="" />
           <span className="brand-caption">RIYA & GUVRAJ</span>
         </button>
@@ -53,7 +53,7 @@ function App() {
       <main>
         {page === 'home' && <HomePage onNavigate={navigate} visibleEvents={visibleEvents} isVerified={Boolean(verifiedHousehold)} />}
         {activeEvent && <EventPage event={activeEvent} onRsvp={() => navigate('rsvp')} />}
-        {page === 'rsvp' && <RsvpPage household={verifiedHousehold} responses={responses} setResponses={setResponses} onHouseholdVerified={(household) => { setVerifiedHousehold(household); navigate('home'); }} onClearHousehold={() => { setVerifiedHousehold(null); navigate('rsvp'); }} />}
+        {page === 'rsvp' && <RsvpPage household={verifiedHousehold} responses={responses} setResponses={setResponses} onHouseholdVerified={(household) => { setVerifiedHousehold(household); navigate('home'); }} onClearHousehold={() => { setVerifiedHousehold(null); setResponses({}); navigate('rsvp'); }} />}
       </main>
       {verifiedHousehold && <footer className="site-footer">
         <img className="footer-logo" src="/images/gr-monogram-transparent.webp" alt="GR" />
