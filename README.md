@@ -22,7 +22,23 @@ npm run preview
 - Responsive ivory, cream and champagne-gold visual theme.
 - Home page and individual event information pages.
 - Event content centralised in `src/data/events.ts`.
-- RSVP introduction page (guest lookup and submission are planned next).
+- RSVP guest journey prototype using clearly labelled sample households.
+- Household lookup by full name plus household reference code.
+- Per-person, per-event attendance choices and per-person allergy notes.
+
+## RSVP preview data
+
+The current RSVP screen is a frontend-only prototype. It does not connect to Google Sheets or a backend, and submissions are not transmitted or persisted. The sample households are fictional and must not be used as real invitation credentials.
+
+Sample lookup combinations:
+
+| Full name | Household code |
+| --- | --- |
+| Amelia Shah | DEMO-2027 |
+| Oliver Patel | SAMPLE-82 |
+| Priya Singh | TEST-4491 |
+
+These are deliberately obvious demo values. Replace the sample data before any public launch.
 
 ## Wedding events
 
@@ -32,29 +48,40 @@ npm run preview
 
 ## Agreed RSVP requirements
 
-- Guests are matched against the private guest register using name and mobile number (no SMS verification).
-- A guest can respond for themselves or for invited members of their household.
-- Attendance is collected separately for each event, and only invited events are shown.
-- No meal choices; collect allergy information only.
-- Guests may amend their responses until the RSVP deadline.
-- Provisional RSVP deadline: **1 September 2027**. This must remain configurable and be confirmed by the hosts.
+- Verify a household using a unique, random household reference code and the full name of a member of that household.
+- No email address, mobile number or SMS verification is required.
+- A household representative can respond for themselves and other invited household members.
+- Attendance is collected separately for each invited event and each guest.
+- Only events a guest is invited to should be shown.
+- Collect allergy/dietary information once per person; no meal choices.
+- Guests may revisit and amend responses until the RSVP deadline.
+- Provisional RSVP deadline: **1 September 2027**. Keep configurable and confirm with the hosts.
 - After the deadline, guest edits are closed; hosts can still make administrative corrections.
+- The draft guest spreadsheet is not authoritative. Household boundaries and the final guest list must be confirmed before generating codes.
 
 ## Planned architecture
 
 - **Frontend:** React + TypeScript + Vite.
 - **Hosting:** Cloudflare Pages.
-- **Guest register:** Google Sheets.
+- **Guest register:** Private Google Sheets workbook.
 - **Backend integration:** Google Apps Script web app. The spreadsheet must never be exposed to the public frontend.
 - **Admin:** Private host-only management and reporting.
 
-## Important security note
+## Security and privacy
 
-Name and mobile matching is a lightweight lookup, not strong identity authentication. The backend must not return guest-list search results or reveal whether arbitrary names/numbers exist. Apply request throttling, return only the matched invitation, and keep all spreadsheet credentials and privileged operations server-side. Consider the privacy implications of storing guest mobile numbers and allergy information, and restrict host access accordingly.
+- Store household codes privately; preferably store a server-side SHA-256 hash rather than the plain code.
+- Generate random, non-sequential codes only after the final household list is approved.
+- Never expose the guest list or allow arbitrary name/code enumeration.
+- Use generic lookup errors, request throttling and server-side validation.
+- Treat the code as a shared invitation credential, not strong identity verification. Anyone given the code may be able to share it.
+- Keep allergy information and all privileged spreadsheet operations server-side.
+- The frontend prototype currently performs matching against local sample data only; this must be replaced by the secured backend before launch.
 
-## Content to confirm
+## Next implementation stages
 
-- The hosts must confirm the provisional RSVP deadline.
-- Confirm event-specific invitation eligibility for every household.
-- Confirm whether the supplied venue/address wording needs any corrections before launch.
-- Add approved wedding photography and the supplied GR logo asset when available.
+1. Confirm and finalise household groupings and event eligibility.
+2. Create the Google Sheets data model and generate household codes.
+3. Implement the Google Apps Script lookup and RSVP submission endpoints.
+4. Connect the frontend to the backend and persist returning guests' existing responses.
+5. Build host-only admin tools, deadline controls and audit history.
+6. Test security, accessibility and the complete RSVP journey before launch.
