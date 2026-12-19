@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useState, type Dispatch, type FormEvent, type SetStateAction } from 'react';
 import { ArrowDown, ArrowRight, CalendarDays, CheckCircle2, ChevronLeft, MapPin, Menu, ShieldCheck, X } from 'lucide-react';
 import { events, weddingDetails, type WeddingEvent } from './data/events';
 
@@ -95,7 +95,7 @@ function EventPage({ event, onRsvp }: { event: WeddingEvent; onRsvp: () => void 
   </section>;
 }
 
-function RsvpPage({ household, responses, setResponses, onHouseholdVerified, onClearHousehold }: { household: Household | null; responses: Record<string, GuestResponse>; setResponses: React.Dispatch<React.SetStateAction<Record<string, GuestResponse>>>; onHouseholdVerified: (household: Household | null) => void; onClearHousehold: () => void }) {
+function RsvpPage({ household, responses, setResponses, onHouseholdVerified, onClearHousehold }: { household: Household | null; responses: Record<string, GuestResponse>; setResponses: Dispatch<SetStateAction<Record<string, GuestResponse>>>; onHouseholdVerified: (household: Household | null) => void; onClearHousehold: () => void }) {
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
   const [responses, setResponses] = useState<Record<string, GuestResponse>>({});
