@@ -95,7 +95,7 @@ function EventPage({ event, onRsvp }: { event: WeddingEvent; onRsvp: () => void 
   </section>;
 }
 
-function RsvpPage({ household, onHouseholdVerified, onClearHousehold }: { household: Household | null; onHouseholdVerified: (household: Household) => void; onClearHousehold: () => void }) {
+function RsvpPage({ household, onHouseholdVerified, onClearHousehold }: { household: Household | null; onHouseholdVerified: (household: Household | null) => void; onClearHousehold: () => void }) {
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
   const [responses, setResponses] = useState<Record<string, GuestResponse>>({});
@@ -109,7 +109,7 @@ function RsvpPage({ household, onHouseholdVerified, onClearHousehold }: { househ
     const cleanName = name.trim().replace(/\s+/g, ' ').toLocaleLowerCase();
     const cleanCode = code.trim().toUpperCase();
     const match = demoHouseholds.find((item) => item.code === cleanCode && item.members.some((member) => member.name.toLocaleLowerCase() === cleanName));
-    if (!match) { onHouseholdVerified(null as unknown as Household); setError('We couldn’t verify those details. Please check the full name and household reference code on your invitation and try again.'); return; }
+    if (!match) { setError('We couldn’t verify those details. Please check the full name and household reference code on your invitation and try again.'); return; }
     onHouseholdVerified(match);
     setResponses((current) => {
       const next = { ...current };
