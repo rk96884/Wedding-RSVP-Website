@@ -24,6 +24,7 @@ npm run preview
 - Event content centralised in `src/data/events.ts`.
 - RSVP guest journey prototype using clearly labelled sample households.
 - Household lookup by full name plus household reference code.
+- Household-level event visibility across the homepage, navigation and RSVP journey.
 - Per-person, per-event attendance choices and per-person allergy notes.
 
 ## RSVP preview data
@@ -52,7 +53,10 @@ These are deliberately obvious demo values. Replace the sample data before any p
 - No email address, mobile number or SMS verification is required.
 - A household representative can respond for themselves and other invited household members.
 - Attendance is collected separately for each invited event and each guest.
-- Only events a guest is invited to should be shown.
+- Event invitations are stored at household level because all members of a household share the same event eligibility.
+- Before a household is verified, no individual event names, event cards or event navigation links are shown.
+- After verification, the homepage, navigation and event pages show only the events invited to that household. Non-invited event pages are not reachable through the site's navigation.
+- The RSVP form shows every household member against the same household-invited events.
 - Collect allergy/dietary information once per person; no meal choices.
 - Guests may revisit and amend responses until the RSVP deadline.
 - Provisional RSVP deadline: **1 September 2027**. Keep configurable and confirm with the hosts.
