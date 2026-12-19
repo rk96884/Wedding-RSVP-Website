@@ -29,6 +29,7 @@ function App() {
   const [page, setPage] = useState<Page>('rsvp');
   const [menuOpen, setMenuOpen] = useState(false);
   const [verifiedHousehold, setVerifiedHousehold] = useState<Household | null>(null);
+  const [responses, setResponses] = useState<Record<string, GuestResponse>>({});
   const navigate = (next: Page) => {
     setPage(next); setMenuOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' });
   };
