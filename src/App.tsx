@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import { ArrowDown, ArrowRight, CalendarDays, CheckCircle2, ChevronLeft, MapPin, Menu, ShieldCheck, X } from 'lucide-react';
 import { events, weddingDetails, type WeddingEvent } from './data/events';
 
@@ -103,7 +103,7 @@ function RsvpPage() {
   const deadline = new Date(`${weddingDetails.rsvpDeadline}T23:59:59`);
   const isClosed = Date.now() > deadline.getTime();
 
-  const lookup = (event: React.FormEvent<HTMLFormElement>) => {
+  const lookup = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault(); setError(''); setSubmitted(false);
     const cleanName = name.trim().replace(/\s+/g, ' ').toLocaleLowerCase();
     const cleanCode = code.trim().toUpperCase();
@@ -123,7 +123,7 @@ function RsvpPage() {
 
   const invitedEvents = useMemo(() => events.filter((event) => household?.members.some((guest) => guest.invitedEvents.includes(event.id))), [household]);
 
-  const submit = (event: React.FormEvent<HTMLFormElement>) => {
+  const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!household || isClosed) return;
     const incomplete = household.members.some((guest) => guest.invitedEvents.some((eventId) => !responses[`${guest.id}:${eventId}`]?.attendance));
