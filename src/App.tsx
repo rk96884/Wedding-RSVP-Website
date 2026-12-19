@@ -28,10 +28,12 @@ const demoHouseholds: Household[] = [
 function App() {
   const [page, setPage] = useState<Page>('home');
   const [menuOpen, setMenuOpen] = useState(false);
+  const [verifiedHousehold, setVerifiedHousehold] = useState<Household | null>(null);
   const navigate = (next: Page) => {
     setPage(next); setMenuOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' });
   };
-  const activeEvent = events.find((event) => event.id === page);
+  const visibleEvents = verifiedHousehold ? events.filter((event) => verifiedHousehold.members.some((guest) => guest.invitedEvents.includes(event.id))) : [];
+  const activeEvent = visibleEvents.find((event) => event.id === page);
   return (
     <div className="site-shell">
       <header className="site-header">
@@ -44,14 +46,14 @@ function App() {
         </button>
         <nav id="primary-navigation" className={menuOpen ? 'main-nav is-open' : 'main-nav'} aria-label="Main navigation">
           <button className={page === 'home' ? 'active' : ''} onClick={() => navigate('home')}>Home</button>
-          {events.map((event) => <button key={event.id} className={page === event.id ? 'active' : ''} onClick={() => navigate(event.id)}>{event.id === 'anand-karaj' ? 'Anand Karaj' : event.id === 'reception' ? 'Reception' : 'Jaggo'}</button>)}
+          {visibleEvents.map((event) => <button key={event.id} className={page === event.id ? 'active' : ''} onClick={() => navigate(event.id)}>{event.id === 'anand-karaj' ? 'Anand Karaj' : event.id === 'reception' ? 'Reception' : 'Jaggo'}</button>)}
           <button className="nav-rsvp" onClick={() => navigate('rsvp')}>RSVP <ArrowRight size={15} /></button>
         </nav>
       </header>
       <main>
-        {page === 'home' && <HomePage onNavigate={navigate} />}
+        {page === 'home' && <HomePage onNavigate={navigate} visibleEvents={visibleEvents} isVerified={Boolean(verifiedHousehold)} />}
         {activeEvent && <EventPage event={activeEvent} onRsvp={() => navigate('rsvp')} />}
-        {page === 'rsvp' && <RsvpPage />}
+        {page === 'rsvp' && <RsvpPage household={verifiedHousehold} onHouseholdVerified={setVerifiedHousehold} onClearHousehold={() => { setVerifiedHousehold(null); navigate('home'); }} />}
       </main>
       <footer className="site-footer">
         <img className="footer-logo" src="/images/gr-monogram-transparent.webp" alt="GR" />
@@ -61,19 +63,19 @@ function App() {
   );
 }
 
-function HomePage({ onNavigate }: { onNavigate: (page: Page) => void }) {
+function HomePage({ onNavigate, visibleEvents, isVerified }: { onNavigate: (page: Page) => void; visibleEvents: WeddingEvent[]; isVerified: boolean }) {
   return <>
     <section className="hero"><div className="hero-wash" /><div className="hero-content">
       <p className="eyebrow">TOGETHER WITH OUR FAMILIES</p><img className="hero-monogram-image" src="/images/gr-monogram-transparent.webp" alt="G R" />
       <p className="hero-intro">joyfully invite you to celebrate</p><h1>Riya <i>&</i> Guvraj</h1><div className="gold-rule"><span>✦</span></div>
-      <p className="hero-date">{weddingDetails.dateRange}</p><button className="text-link" onClick={() => onNavigate('jaggo')}>EXPLORE THE CELEBRATIONS <ArrowDown size={15} /></button>
+      <p className="hero-date">{weddingDetails.dateRange}</p><button className="text-link" onClick={() => onNavigate(isVerified && visibleEvents[0] ? visibleEvents[0].id : 'rsvp')}>{isVerified ? 'EXPLORE YOUR CELEBRATIONS' : 'VIEW YOUR INVITATION'} <ArrowDown size={15} /></button>
     </div><div className="hero-side-note">A CELEBRATION OF LOVE · 2027</div></section>
-    <section className="welcome-section section-wrap"><p className="eyebrow">A SPECIAL CELEBRATION</p><h2>Three days. One beautiful beginning.</h2>
-      <p className="section-copy">We are delighted to invite you to share in the celebrations as our families come together for this very special occasion.</p>
-      <div className="event-cards">{events.map((event, index) => <button className="event-card" key={event.id} onClick={() => onNavigate(event.id)}>
+    <section className="welcome-section section-wrap"><p className="eyebrow">A SPECIAL CELEBRATION</p><h2>{isVerified ? 'Your invited celebrations' : 'A celebration made special by you.'}</h2>
+      <p className="section-copy">{isVerified ? 'Here are the celebrations included in your household invitation.' : 'Please view your invitation to see the celebrations your household is invited to.'}</p>
+      {isVerified && <div className="event-cards">{visibleEvents.map((event, index) => <button className="event-card" key={event.id} onClick={() => onNavigate(event.id)}>
         <span className="card-number">0{index + 1}</span><span className="card-title">{event.title}</span><span className="card-date">{event.date}</span>
         <span className="card-venue"><MapPin size={14} /> {event.venue}</span><span className="card-more">DISCOVER EVENT <ArrowRight size={14} /></span>
-      </button>)}</div>
+      </button>)}</div>}
     </section>
     <section className="rsvp-banner"><p className="eyebrow">WE HOPE YOU CAN JOIN US</p><h2>Kindly let us know</h2>
       <p>Your presence would mean so much to us. Please let us know if you can join us in celebrating.</p>
@@ -93,10 +95,9 @@ function EventPage({ event, onRsvp }: { event: WeddingEvent; onRsvp: () => void 
   </section>;
 }
 
-function RsvpPage() {
+function RsvpPage({ household, onHouseholdVerified, onClearHousehold }: { household: Household | null; onHouseholdVerified: (household: Household) => void; onClearHousehold: () => void }) {
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
-  const [household, setHousehold] = useState<Household | null>(null);
   const [responses, setResponses] = useState<Record<string, GuestResponse>>({});
   const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false);
@@ -108,8 +109,8 @@ function RsvpPage() {
     const cleanName = name.trim().replace(/\s+/g, ' ').toLocaleLowerCase();
     const cleanCode = code.trim().toUpperCase();
     const match = demoHouseholds.find((item) => item.code === cleanCode && item.members.some((member) => member.name.toLocaleLowerCase() === cleanName));
-    if (!match) { setHousehold(null); setError('We couldn’t verify those details. Please check the full name and household reference code on your invitation and try again.'); return; }
-    setHousehold(match);
+    if (!match) { onHouseholdVerified(null as unknown as Household); setError('We couldn’t verify those details. Please check the full name and household reference code on your invitation and try again.'); return; }
+    onHouseholdVerified(match);
     setResponses((current) => {
       const next = { ...current };
       match.members.forEach((member) => { next[member.id] ??= { attendance: '', allergies: '' }; });
@@ -147,7 +148,7 @@ function RsvpPage() {
       {error && <p className="form-error" role="alert">{error}</p>}
       {household && <>
         <div className="household-heading"><div><p className="eyebrow">INVITATION FOUND</p><h2>Welcome, {household.members.find((member) => member.name.toLocaleLowerCase() === name.trim().replace(/\s+/g, ' ').toLocaleLowerCase())?.name}</h2><p>{household.members.length} household members included</p></div>
-          <button className="back-link" type="button" onClick={() => { setHousehold(null); setSubmitted(false); setError(''); }}> <ChevronLeft size={16} /> Change details</button></div>
+          <button className="back-link" type="button" onClick={() => { onClearHousehold(); setSubmitted(false); setError(''); }}> <ChevronLeft size={16} /> Change details</button></div>
         {submitted ? <div className="rsvp-success"><CheckCircle2 size={34} /><h2>Thank you for responding</h2><p>Your sample responses have been recorded on this preview screen. No information has been sent or saved.</p><button className="button-gold" type="button" onClick={() => setSubmitted(false)}>Review responses</button></div> :
           <form className="responses-form" onSubmit={submit}>
             {household.members.map((guest) => <article className="guest-response-card" key={guest.id}>
