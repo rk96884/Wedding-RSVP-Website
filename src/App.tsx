@@ -119,7 +119,10 @@ function RsvpPage({ household, responses, setResponses, onHouseholdVerified, onC
   };
 
   const updateResponse = (guestId: string, patch: Partial<GuestResponse>) => {
-    setResponses((current) => ({ ...current, [guestId]: { attendance: '', allergies: '', ...current[guestId], ...patch } }));
+    setResponses((current) => {
+      const existing = current[guestId] ?? { attendance: '' as Attendance, allergies: '' };
+      return { ...current, [guestId]: { ...existing, ...patch } };
+    });
   };
 
   const invitedEvents = useMemo(() => events.filter((event) => household?.invitedEvents.includes(event.id)), [household]);
