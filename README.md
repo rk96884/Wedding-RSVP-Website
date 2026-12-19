@@ -20,10 +20,13 @@ npm run preview
 
 - React, TypeScript and Vite foundation.
 - Responsive ivory, cream and champagne-gold visual theme.
-- Home page and individual event information pages.
+- Invitation-code entry screen is the first screen visitors see; the website remains behind household verification.
+- After verification, visitors enter a household-specific home page, with only their invited events in navigation and event pages.
+- Individual event information pages and the RSVP form are available after household verification.
 - Event content centralised in `src/data/events.ts`.
 - RSVP guest journey prototype using clearly labelled sample households.
-- Household lookup by full name plus household reference code.
+- Household lookup by full name plus household reference code, presented as the website entry/login screen.
+- Successful verification takes the household to its personalised homepage; RSVP is then available from the navigation and event pages.
 - Household-level event visibility across the homepage, navigation and RSVP journey.
 - Per-person, per-event attendance choices and per-person allergy notes.
 
