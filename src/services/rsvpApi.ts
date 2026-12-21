@@ -71,10 +71,11 @@ function getApiUrl(): string {
 }
 
 async function post<T>(payload: Record<string, unknown>): Promise<T> {
+  const apiUrl = getApiUrl();
   let response: Response;
 
   try {
-    response = await fetch(getApiUrl(), {
+    response = await fetch(apiUrl, {
       method: 'POST',
       headers: {
         'Content-Type': 'text/plain;charset=utf-8',
