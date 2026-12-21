@@ -96,8 +96,6 @@ function seedDemoData() {
   writeRows_(SHEETS.households, householdRows);
   writeRows_(SHEETS.guests, guestRows);
   writeRows_(SHEETS.householdEvents, householdEventRows);
-  writeRows_(SHEETS.households, householdRows);
-  writeRows_(SHEETS.guests, guestRows);
   audit_('DEMO_DATA_SEEDED', '', '', 'Fictional test households created');
   return 'Demo data created. Test codes: DEMO-2027, SAMPLE-82, TEST-4491.';
 }
