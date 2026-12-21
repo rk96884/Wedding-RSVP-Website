@@ -12,6 +12,8 @@
 const SHEETS = {
   households: 'Households',
   guests: 'Guests',
+  events: 'Events',
+  householdEvents: 'HouseholdEvents',
   responses: 'Responses',
   dietary: 'Dietary',
   settings: 'Settings',
@@ -19,18 +21,14 @@ const SHEETS = {
 };
 
 const HEADERS = {
-  Households: ['householdId', 'codeHash', 'registrantGuestId', 'invitedJaggo', 'invitedAnandKaraj', 'invitedReception', 'active'],
+  Households: ['householdId', 'guestListSide', 'codeHash', 'registrantGuestId', 'active'],
   Guests: ['guestId', 'householdId', 'fullName', 'active'],
+  Events: ['eventId', 'name', 'date', 'hostSide', 'details', 'active'],
+  HouseholdEvents: ['householdId', 'eventId'],
   Responses: ['householdId', 'guestId', 'eventId', 'attendance', 'updatedAt', 'updatedByGuestId'],
   Dietary: ['householdId', 'guestId', 'allergies', 'updatedAt', 'updatedByGuestId'],
   Settings: ['key', 'value'],
   AuditLog: ['timestamp', 'action', 'householdId', 'actorGuestId', 'details']
-};
-
-const EVENT_COLUMNS = {
-  jaggo: 'invitedJaggo',
-  'anand-karaj': 'invitedAnandKaraj',
-  reception: 'invitedReception'
 };
 
 function setupWorkbook() {
@@ -68,35 +66,36 @@ function setupWorkbook() {
  */
 function seedDemoData() {
   const ss = getSpreadsheet_();
-  ['Households', 'Guests', 'Responses', 'Dietary'].forEach(function (name) {
+  ['Households', 'Guests', 'Events', 'HouseholdEvents', 'Responses', 'Dietary'].forEach(function (name) {
     if (ss.getSheetByName(name).getLastRow() > 1) {
       throw new Error('Refusing to seed: ' + name + ' already contains data.');
     }
   });
 
-  const households = [
-    { id: 'HH-DEMO-001', code: 'DEMO-2027', registrant: 'G-DEMO-001', events: ['jaggo', 'anand-karaj', 'reception'], guests: [['G-DEMO-001', 'Amelia Shah'], ['G-DEMO-002', 'Dev Shah'], ['G-DEMO-003', 'Mira Shah']] },
-    { id: 'HH-DEMO-002', code: 'SAMPLE-82', registrant: 'G-DEMO-004', events: ['jaggo', 'reception'], guests: [['G-DEMO-004', 'Oliver Patel'], ['G-DEMO-005', 'Sofia Patel']] },
-    { id: 'HH-DEMO-003', code: 'TEST-4491', registrant: 'G-DEMO-006', events: ['anand-karaj'], guests: [['G-DEMO-006', 'Priya Singh'], ['G-DEMO-007', 'Arjun Singh']] }
+  const events = [
+    ['jaggo', "Riya's Jaggo", '2027-10-16', 'bride', 'Dinner, dance and music', true],
+    ['anand-karaj', 'Anand Karaj', '2027-10-22', 'both', 'Wedding ceremony and Guru Ka Langar', true],
+    ['reception', 'Wedding Reception', '2027-10-23', 'both', 'Shared wedding reception', true],
+    ['guvraj-mehndi', "Guvraj's Mehndi", '2027-10-20', 'groom', 'Fictional test event – replace details', true],
+    ['guvraj-sangeet', "Guvraj's Sangeet", '2027-10-21', 'groom', 'Fictional test event – replace details', true]
   ];
-
+  const households = [
+    { id: 'HH-DEMO-001', side: 'bride', code: 'DEMO-2027', registrant: 'G-DEMO-001', events: ['jaggo', 'anand-karaj', 'reception'], guests: [['G-DEMO-001', 'Amelia Shah'], ['G-DEMO-002', 'Dev Shah'], ['G-DEMO-003', 'Mira Shah']] },
+    { id: 'HH-DEMO-002', side: 'groom', code: 'SAMPLE-82', registrant: 'G-DEMO-004', events: ['reception', 'guvraj-mehndi', 'guvraj-sangeet'], guests: [['G-DEMO-004', 'Oliver Patel'], ['G-DEMO-005', 'Sofia Patel']] },
+    { id: 'HH-DEMO-003', side: 'bride', code: 'TEST-4491', registrant: 'G-DEMO-006', events: ['anand-karaj'], guests: [['G-DEMO-006', 'Priya Singh'], ['G-DEMO-007', 'Arjun Singh']] }
+  ];
   const householdRows = [];
   const guestRows = [];
+  const householdEventRows = [];
   households.forEach(function (household) {
-    householdRows.push([
-      household.id,
-      hashCode_(household.code),
-      household.registrant,
-      household.events.indexOf('jaggo') !== -1,
-      household.events.indexOf('anand-karaj') !== -1,
-      household.events.indexOf('reception') !== -1,
-      true
-    ]);
-    household.guests.forEach(function (guest) {
-      guestRows.push([guest[0], household.id, guest[1], true]);
-    });
+    householdRows.push([household.id, household.side, hashCode_(household.code), household.registrant, true]);
+    household.events.forEach(function (eventId) { householdEventRows.push([household.id, eventId]); });
+    household.guests.forEach(function (guest) { guestRows.push([guest[0], household.id, guest[1], true]); });
   });
-
+  writeRows_(SHEETS.events, events);
+  writeRows_(SHEETS.households, householdRows);
+  writeRows_(SHEETS.guests, guestRows);
+  writeRows_(SHEETS.householdEvents, householdEventRows);
   writeRows_(SHEETS.households, householdRows);
   writeRows_(SHEETS.guests, guestRows);
   audit_('DEMO_DATA_SEEDED', '', '', 'Fictional test households created');
@@ -133,9 +132,7 @@ function lookupHousehold_(payload) {
   });
   if (!registrant) return lookupFailure_();
 
-  const invitedEvents = Object.keys(EVENT_COLUMNS).filter(function (eventId) {
-    return isTrue_(household[EVENT_COLUMNS[eventId]]);
-  });
+  const invitedEvents = getInvitedEvents_(household.householdId);
   const attendance = {};
   getRows_(SHEETS.responses).forEach(function (row) {
     if (row.householdId === household.householdId) {
@@ -152,9 +149,11 @@ function lookupHousehold_(payload) {
     ok: true,
     household: {
       householdId: household.householdId,
+      guestListSide: household.guestListSide,
       registrant: registrant.fullName,
       members: guests.map(function (guest) { return { id: guest.guestId, name: guest.fullName }; }),
-      invitedEvents: invitedEvents
+      invitedEvents: invitedEvents.map(function (event) { return event.eventId; }),
+      events: invitedEvents
     },
     responses: { attendance: attendance, dietary: dietary },
     rsvpOpen: isRsvpOpen_(),
@@ -177,9 +176,7 @@ function submitRsvp_(payload) {
   });
   if (!registrant) return lookupFailure_();
 
-  const invitedEvents = Object.keys(EVENT_COLUMNS).filter(function (eventId) {
-    return isTrue_(household[EVENT_COLUMNS[eventId]]);
-  });
+  const invitedEvents = getInvitedEvents_(household.householdId);
   const allowedGuestIds = guests.map(function (guest) { return guest.guestId; });
   const attendance = Array.isArray(payload.attendance) ? payload.attendance : [];
   const dietary = Array.isArray(payload.dietary) ? payload.dietary : [];
@@ -230,6 +227,15 @@ function validateCredentials_(payload) {
   const normalisedName = normaliseName_(name);
   const codeHash = hashCode_(code);
   return { normalisedName: normalisedName, codeHash: codeHash, key: hashCode_(normalisedName + ':' + code) };
+}
+
+function getInvitedEvents_(householdId) {
+  const eventIds = getRows_(SHEETS.householdEvents).filter(function (row) {
+    return row.householdId === householdId;
+  }).map(function (row) { return row.eventId; });
+  return getRows_(SHEETS.events).filter(function (event) {
+    return eventIds.indexOf(event.eventId) !== -1 && isTrue_(event.active);
+  });
 }
 
 function findHousehold_(codeHash) {
