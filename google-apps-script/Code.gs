@@ -182,7 +182,7 @@ function submitRsvp_(payload) {
   const dietary = Array.isArray(payload.dietary) ? payload.dietary : [];
   const expected = {};
   allowedGuestIds.forEach(function (guestId) {
-    invitedEvents.forEach(function (eventId) { expected[guestId + ':' + eventId] = true; });
+    invitedEvents.forEach(function (event) { expected[guestId + ':' + event.eventId] = true; });
   });
 
   const seen = {};
