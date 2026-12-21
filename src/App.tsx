@@ -1,5 +1,5 @@
 import { useState, type Dispatch, type FormEvent, type SetStateAction } from 'react';
-import { ArrowDown, ArrowRight, CalendarDays, CheckCircle2, ChevronLeft, MapPin, Menu, ShieldCheck, X } from 'lucide-react';
+import { ArrowDown, ArrowRight, CalendarDays, ChevronLeft, MapPin, Menu, ShieldCheck, X } from 'lucide-react';
 import { events, weddingDetails, type WeddingEvent } from './data/events';
 import { lookupHousehold, type HouseholdLookup, type LookupSuccess } from './services/rsvpApi';
 
@@ -86,13 +86,11 @@ function RsvpPage({ household, sessionToken, responses, setResponses, onHousehol
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
   const [rsvpOpen, setRsvpOpen] = useState(true);
 
   const lookup = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError('');
-    setSubmitted(false);
     setLoading(true);
     try {
       const result = await lookupHousehold(name, code);
@@ -136,7 +134,7 @@ function RsvpPage({ household, sessionToken, responses, setResponses, onHousehol
     {error && <p className="form-error" role="alert">{error}</p>}
     {household && <>
       <div className="household-heading"><div><p className="eyebrow">INVITATION FOUND</p><h2>Welcome, {household.registrant}</h2><p>{household.members.length} household members included</p></div>
-        <button className="back-link" type="button" onClick={() => { onClearHousehold(); setSubmitted(false); setError(''); }}> <ChevronLeft size={16} /> Change details</button></div>
+        <button className="back-link" type="button" onClick={() => { onClearHousehold(); setError(''); }}> <ChevronLeft size={16} /> Change details</button></div>
       {!rsvpOpen ? <div className="rsvp-closed"><strong>Online RSVPs have now closed.</strong><span>Please contact the wedding hosts if you need to make a change.</span></div> :
         <form className="responses-form" onSubmit={submit}>
           {household.members.map((guest) => <article className="guest-response-card" key={guest.id}>
