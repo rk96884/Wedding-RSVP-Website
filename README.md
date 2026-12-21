@@ -56,6 +56,9 @@ These are deliberately obvious demo values. Replace the sample data before any p
 - No email address, mobile number or SMS verification is required.
 - A household representative can respond for themselves and other invited household members.
 - Attendance is collected separately for each invited event and each guest.
+- Every household belongs exclusively to either Riya's (bride) or Guvraj's (groom) guest list.
+- Events have a host side (`bride`, `groom` or `both`); the main reception is one shared event, not duplicated between lists.
+- Event invitations are assigned explicitly per household, so households on either side can be invited to shared events while only seeing their own invited events.
 - Event invitations are stored at household level because all members of a household share the same event eligibility.
 - Before a household is verified, no individual event names, event cards or event navigation links are shown.
 - After verification, the homepage, navigation and event pages show only the events invited to that household. Non-invited event pages are not reachable through the site's navigation.
@@ -86,15 +89,14 @@ These are deliberately obvious demo values. Replace the sample data before any p
 
 ## Google Sheets backend (test foundation)
 
-The initial Google Apps Script API and workbook setup instructions are in `google-apps-script/`. It creates private tabs for households, guests, attendance, dietary requirements, settings and audit history. It includes fictional seed records and server-side validation. The React frontend is not connected to this API yet; that is the next implementation stage.
+The initial Google Apps Script API and workbook setup instructions are in `google-apps-script/`. It creates private tabs for households, guests, configurable events, household-to-event invitations, attendance, dietary requirements, settings and audit history. It supports separate bride and groom guest lists and shared events. It includes fictional seed records and server-side validation. The React frontend is not connected to this API yet; that is the next implementation stage.
 
 Use a separate private test spreadsheet and follow [the backend setup guide](google-apps-script/README.md). Never commit real guest data, invitation codes, spreadsheet IDs or deployment URLs.
 
 ## Next implementation stages
 
-1. Confirm and finalise household groupings and event eligibility.
-2. Connect the React frontend to the Google Apps Script API and persist returning guests' existing responses.
-3. Test the API in a private test spreadsheet using fictional households.
-4. Finalise household groupings and event eligibility, then generate random invitation codes.
+1. Connect the React frontend to the Google Apps Script API and persist returning guests' existing responses.
+2. Test the API in a private test spreadsheet using fictional households.
+3. Finalise both guest lists, household groupings and event eligibility, then generate random invitation codes.
 5. Build host-only admin tools and confirm the operational process for manual corrections.
 6. Test security, accessibility and the complete RSVP journey before launch.
