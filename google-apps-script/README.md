@@ -25,8 +25,10 @@ Approve the Google Sheets permissions. This creates the following tabs:
 
 | Tab | Purpose |
 | --- | --- |
-| Households | Household code hash, registering guest and event invitations |
+| Households | Household side (bride/groom), code hash, registering guest and active status |
 | Guests | Household members and their names |
+| Events | Configurable event catalogue, date, host side (bride/groom/both) and details |
+| HouseholdEvents | Explicit event invitations for each household |
 | Responses | Yes/no attendance for each guest and invited event |
 | Dietary | Allergy and dietary notes once per guest |
 | Settings | RSVP deadline and master RSVP enabled switch |
@@ -38,9 +40,9 @@ Then select and run `seedDemoData`. It refuses to seed if the main data tabs alr
 
 | Full name | Household code | Invited events |
 | --- | --- | --- |
-| Amelia Shah | `DEMO-2027` | Jaggo, Anand Karaj, Reception |
-| Oliver Patel | `SAMPLE-82` | Jaggo, Reception |
-| Priya Singh | `TEST-4491` | Anand Karaj |
+| Amelia Shah | `DEMO-2027` | Bride's list: Jaggo, Anand Karaj, Reception |
+| Oliver Patel | `SAMPLE-82` | Groom's list: Reception, Guvraj's Mehndi, Guvraj's Sangeet |
+| Priya Singh | `TEST-4491` | Bride's list: Anand Karaj |
 
 These predictable codes are for the isolated test spreadsheet only. Real invitation codes must be randomly generated once the final household list is approved.
 
@@ -61,6 +63,8 @@ The API supports:
 Send POST requests with `Content-Type: text/plain;charset=utf-8` and a JSON body. This avoids a browser CORS preflight. The frontend integration will be implemented and tested separately.
 
 ## 4. RSVP deadline
+
+The Events tab contains fictional event records, including a shared Reception (host side `both`) and two placeholder Guvraj-only events. The HouseholdEvents tab assigns each household its own explicit invitations. A household belongs to one guest-list side only (`bride` or `groom`), while shared events such as the main Reception can be assigned to households on either side.
 
 The Settings tab starts with:
 - `RSVP_DEADLINE`: `2027-09-01` (provisional).
