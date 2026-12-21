@@ -251,8 +251,8 @@ function throttle_(key) {
 function isRsvpOpen_() {
   if (String(getSetting_('RSVP_ENABLED')).toUpperCase() === 'FALSE') return false;
   const deadline = getSetting_('RSVP_DEADLINE') || '2027-09-01';
-  const end = new Date(deadline + 'T23:59:59+01:00');
-  return new Date() <= end;
+  const today = Utilities.formatDate(new Date(), 'Europe/London', 'yyyy-MM-dd');
+  return today <= deadline;
 }
 
 function getSetting_(key) {
