@@ -42,3 +42,14 @@
 .admin-event-breakdown strong{color:#51483b;font-weight:600}
 @media(max-width:760px){.admin-event-list{grid-template-columns:1fr}}
 @media(max-width:420px){.admin-event{padding:16px}.admin-event-top h3{font-size:19px}.admin-event-top>strong{font-size:18px}}
+
+.admin-side-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.admin-side-column{min-width:0}
+.admin-side-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;margin-bottom:12px;border:1px solid #e6dfd3;background:#f1eadf}
+.admin-side-heading h3{font-family:Georgia,serif;font-size:21px;font-weight:400;margin:0}
+.admin-side-heading span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#927b55}
+.admin-side-groom .admin-side-heading{background:#eeeae2}
+.admin-side-column .admin-event-list{grid-template-columns:1fr}
+.admin-event h4{font-family:Georgia,serif;font-size:20px;font-weight:400;margin:0 0 7px}
+.admin-empty-events{padding:18px;color:#81786d;background:#fffdf9;border:1px solid #e6dfd3;font-size:13px}
+@media(max-width:760px){.admin-side-columns{grid-template-columns:1fr}}
