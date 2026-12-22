@@ -1,39 +1,63 @@
-import { useMemo, useState, type Dispatch, type FormEvent, type SetStateAction } from 'react';
+import { useState, type Dispatch, type FormEvent, type SetStateAction } from 'react';
 import { ArrowDown, ArrowRight, CalendarDays, CheckCircle2, ChevronLeft, MapPin, Menu, ShieldCheck, X } from 'lucide-react';
 import { events, weddingDetails, type WeddingEvent } from './data/events';
+import { lookupHousehold, submitHouseholdRsvp, type HouseholdLookup, type LookupSuccess, type RsvpEvent } from './services/rsvpApi';
 
-type Page = 'home' | WeddingEvent['id'] | 'rsvp';
+type Page = 'home' | string | 'rsvp';
 type Attendance = 'yes' | 'no' | '';
 type GuestResponse = { attendance: Attendance; allergies: string };
 
-type Guest = { id: string; name: string };
-type Household = { code: string; members: Guest[]; registrant: string; invitedEvents: WeddingEvent['id'][] };
+function formatEventDate(value: string): string {
+  if (!value) return 'Date to be confirmed';
+  const parsed = new Date(`${value}T12:00:00`);
+  if (Number.isNaN(parsed.getTime())) return value;
+  return parsed.toLocaleDateString('en-GB', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+}
 
-const demoHouseholds: Household[] = [
-  { code: 'DEMO-2027', registrant: 'Amelia Shah', invitedEvents: ['jaggo', 'anand-karaj', 'reception'], members: [
-    { id: 'g1', name: 'Amelia Shah' },
-    { id: 'g2', name: 'Dev Shah' },
-    { id: 'g3', name: 'Mira Shah' },
-  ] },
-  { code: 'SAMPLE-82', registrant: 'Oliver Patel', invitedEvents: ['jaggo', 'reception'], members: [
-    { id: 'g4', name: 'Oliver Patel' },
-    { id: 'g5', name: 'Sofia Patel' },
-  ] },
-  { code: 'TEST-4491', registrant: 'Priya Singh', invitedEvents: ['anand-karaj'], members: [
-    { id: 'g6', name: 'Priya Singh' },
-    { id: 'g7', name: 'Arjun Singh' },
-  ] },
-];
+function toWeddingEvent(event: RsvpEvent): WeddingEvent {
+  const existing = events.find((item) => item.id === event.eventId);
+  if (existing) {
+    return {
+      ...existing,
+      title: event.name || existing.title,
+      date: formatEventDate(event.date) || existing.date,
+      description: event.details || existing.description,
+    };
+  }
+
+  return {
+    id: event.eventId,
+    eyebrow: 'A special wedding celebration',
+    title: event.name,
+    date: formatEventDate(event.date),
+    time: 'Further details to follow',
+    venue: 'Venue details to follow',
+    address: [],
+    schedule: [],
+    description: event.details || 'Further details about this celebration will be shared by the wedding hosts.',
+  };
+}
 
 function App() {
   const [page, setPage] = useState<Page>('rsvp');
   const [menuOpen, setMenuOpen] = useState(false);
-  const [verifiedHousehold, setVerifiedHousehold] = useState<Household | null>(null);
+  const [verifiedHousehold, setVerifiedHousehold] = useState<HouseholdLookup | null>(null);
+  const [sessionToken, setSessionToken] = useState<string | null>(null);
+  const [rsvpDeadline, setRsvpDeadline] = useState<string>(weddingDetails.rsvpDeadline);
   const [responses, setResponses] = useState<Record<string, GuestResponse>>({});
   const navigate = (next: Page) => {
     setPage(next); setMenuOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' });
   };
-  const visibleEvents = verifiedHousehold ? events.filter((event) => verifiedHousehold.invitedEvents.includes(event.id)) : [];
+  const visibleEvents = verifiedHousehold
+    ? verifiedHousehold.events
+        .map(toWeddingEvent)
+        .sort((a, b) => Number(a.id === 'reception') - Number(b.id === 'reception'))
+    : [];
   const activeEvent = visibleEvents.find((event) => event.id === page);
   return (
     <div className="site-shell">
@@ -47,14 +71,14 @@ function App() {
         </button>}
         {verifiedHousehold && <nav id="primary-navigation" className={menuOpen ? 'main-nav is-open' : 'main-nav'} aria-label="Main navigation">
           <button className={page === 'home' ? 'active' : ''} onClick={() => navigate('home')}>Home</button>
-          {visibleEvents.map((event) => <button key={event.id} className={page === event.id ? 'active' : ''} onClick={() => navigate(event.id)}>{event.id === 'anand-karaj' ? 'Anand Karaj' : event.id === 'reception' ? 'Reception' : 'Jaggo'}</button>)}
+          {visibleEvents.map((event) => <button key={event.id} className={page === event.id ? 'active' : ''} onClick={() => navigate(event.id)}>{event.title}</button>)}
           <button className="nav-rsvp" onClick={() => navigate('rsvp')}>RSVP <ArrowRight size={15} /></button>
         </nav>}
       </header>
       <main>
         {page === 'home' && <HomePage onNavigate={navigate} visibleEvents={visibleEvents} isVerified={Boolean(verifiedHousehold)} />}
         {activeEvent && <EventPage event={activeEvent} onRsvp={() => navigate('rsvp')} />}
-        {page === 'rsvp' && <RsvpPage household={verifiedHousehold} responses={responses} setResponses={setResponses} onHouseholdVerified={(household) => { setVerifiedHousehold(household); navigate('home'); }} onClearHousehold={() => { setVerifiedHousehold(null); setResponses({}); navigate('rsvp'); }} />}
+        {page === 'rsvp' && <RsvpPage household={verifiedHousehold} sessionToken={sessionToken} deadline={rsvpDeadline} responses={responses} setResponses={setResponses} onHouseholdVerified={(result) => { setVerifiedHousehold(result.household); setSessionToken(result.sessionToken); setRsvpDeadline(result.deadline); const next: Record<string, GuestResponse> = {}; result.household.members.forEach((guest) => { next[guest.id] = { attendance: '', allergies: result.responses.dietary[guest.id] ?? '' }; result.household.events.forEach((event) => { next[`${guest.id}:${event.eventId}`] = { attendance: result.responses.attendance[`${guest.id}:${event.eventId}`] ?? '', allergies: '' }; }); }); setResponses(next); navigate('home'); }} onClearHousehold={() => { setVerifiedHousehold(null); setSessionToken(null); setRsvpDeadline(weddingDetails.rsvpDeadline); setResponses({}); navigate('rsvp'); }} />}
       </main>
       {verifiedHousehold && <footer className="site-footer">
         <img className="footer-logo" src="/images/gr-monogram-transparent.webp" alt="GR" />
@@ -96,26 +120,33 @@ function EventPage({ event, onRsvp }: { event: WeddingEvent; onRsvp: () => void 
   </section>;
 }
 
-function RsvpPage({ household, responses, setResponses, onHouseholdVerified, onClearHousehold }: { household: Household | null; responses: Record<string, GuestResponse>; setResponses: Dispatch<SetStateAction<Record<string, GuestResponse>>>; onHouseholdVerified: (household: Household | null) => void; onClearHousehold: () => void }) {
+function RsvpPage({ household, sessionToken, deadline, responses, setResponses, onHouseholdVerified, onClearHousehold }: { household: HouseholdLookup | null; sessionToken: string | null; deadline: string; responses: Record<string, GuestResponse>; setResponses: Dispatch<SetStateAction<Record<string, GuestResponse>>>; onHouseholdVerified: (result: LookupSuccess) => void; onClearHousehold: () => void }) {
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const deadline = new Date(`${weddingDetails.rsvpDeadline}T23:59:59`);
-  const isClosed = Date.now() > deadline.getTime();
+  const [rsvpOpen, setRsvpOpen] = useState(true);
 
-  const lookup = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault(); setError(''); setSubmitted(false);
-    const cleanName = name.trim().replace(/\s+/g, ' ').toLocaleLowerCase();
-    const cleanCode = code.trim().toUpperCase();
-    const match = demoHouseholds.find((item) => item.code === cleanCode && item.members.some((member) => member.name.toLocaleLowerCase() === cleanName));
-    if (!match) { setError('We couldn’t verify those details. Please check the full name and household reference code on your invitation and try again.'); return; }
-    onHouseholdVerified(match);
-    setResponses((current) => {
-      const next = { ...current };
-      match.members.forEach((member) => { next[member.id] ??= { attendance: '', allergies: '' }; });
-      return next;
-    });
+  const orderedEvents = household
+    ? [...household.events].sort((a, b) => Number(a.eventId === 'reception') - Number(b.eventId === 'reception'))
+    : [];
+
+  const lookup = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setError('');
+    setSubmitted(false);
+    setLoading(true);
+    try {
+      const result = await lookupHousehold(name, code);
+      setRsvpOpen(result.rsvpOpen);
+      onHouseholdVerified(result);
+    } catch (lookupError) {
+      setError(lookupError instanceof Error ? lookupError.message : 'We couldn’t verify those details. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const updateResponse = (guestId: string, patch: Partial<GuestResponse>) => {
@@ -125,15 +156,40 @@ function RsvpPage({ household, responses, setResponses, onHouseholdVerified, onC
     });
   };
 
-  const invitedEvents = useMemo(() => events.filter((event) => household?.invitedEvents.includes(event.id)), [household]);
-
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!household || isClosed) return;
-    const incomplete = household.members.some((guest) => household.invitedEvents.some((eventId) => !responses[`${guest.id}:${eventId}`]?.attendance));
-    if (incomplete) { setError('Please select Yes or No for every event shown for each household member.'); return; }
+    if (!household || !sessionToken || !rsvpOpen || submitting) return;
+
+    const incomplete = household.members.some((guest) =>
+      orderedEvents.some((invitedEvent) => !responses[`${guest.id}:${invitedEvent.eventId}`]?.attendance),
+    );
+    if (incomplete) {
+      setError('Please select Yes or No for every event shown for each household member.');
+      return;
+    }
+
     setError('');
-    setSubmitted(true);
+    setSubmitting(true);
+    try {
+      const attendance = household.members.flatMap((guest) =>
+        orderedEvents.map((invitedEvent) => ({
+          guestId: guest.id,
+          eventId: invitedEvent.eventId,
+          attendance: responses[`${guest.id}:${invitedEvent.eventId}`].attendance as 'yes' | 'no',
+        })),
+      );
+      const dietary = household.members.map((guest) => ({
+        guestId: guest.id,
+        allergies: (responses[guest.id]?.allergies ?? '').trim(),
+      }));
+
+      await submitHouseholdRsvp(sessionToken, attendance, dietary);
+      setSubmitted(true);
+    } catch (submitError) {
+      setError(submitError instanceof Error ? submitError.message : 'We could not save your RSVP. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return <section className="rsvp-intro section-wrap">
@@ -141,44 +197,45 @@ function RsvpPage({ household, responses, setResponses, onHouseholdVerified, onC
     <h1>{household ? 'Your presence would mean so much' : 'Enter your invitation'}</h1><div className="gold-rule"><span>✦</span></div>
     <p className="section-copy">Please enter the full name of a household member and the unique reference code from your invitation to enter the wedding website. You’ll then see the celebrations your household is invited to and can respond to your invitation.</p>
     <div className="rsvp-security-note"><ShieldCheck size={19} /><span>Your invitation details are checked privately. Please keep your household code safe.</span></div>
-    {isClosed && household ? <div className="rsvp-closed"><strong>Online RSVPs have now closed.</strong><span>Please contact the wedding hosts if you need to make a change.</span></div> : <>
-      {!household && <form className="lookup-form" onSubmit={lookup}>
-        <label htmlFor="guest-name">Full name of person registering</label><input id="guest-name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="Enter full name" required />
-        <label htmlFor="household-code">Household reference code</label><input id="household-code" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} autoComplete="off" placeholder="e.g. DEMO-2027" required />
-        <button className="button-gold" type="submit">Enter website <ArrowRight size={16} /></button>
-        <p className="form-hint">For this preview, use one of the sample name and code combinations in the development notes.</p>
-      </form>}
-      {error && <p className="form-error" role="alert">{error}</p>}
-      {household && <>
-        <div className="household-heading"><div><p className="eyebrow">INVITATION FOUND</p><h2>Welcome, {household.registrant}</h2><p>{household.members.length} household members included</p></div>
-          <button className="back-link" type="button" onClick={() => { onClearHousehold(); setSubmitted(false); setError(''); }}> <ChevronLeft size={16} /> Change details</button></div>
-        {submitted ? <div className="rsvp-success"><CheckCircle2 size={34} /><h2>Thank you for responding</h2><p>Your sample responses have been recorded on this preview screen. No information has been sent or saved.</p><button className="button-gold" type="button" onClick={() => setSubmitted(false)}>Review responses</button></div> :
-          <form className="responses-form" onSubmit={submit}>
-            {household.members.map((guest) => <article className="guest-response-card" key={guest.id}>
-              <h3>{guest.name}</h3>
-              {invitedEvents.map((event) => {
-                const key = `${guest.id}:${event.id}`; const response = responses[key] ?? { attendance: '', allergies: '' };
-                return <div className="guest-event-response" key={event.id}>
-                  <div className="response-event-title"><strong>{event.title}</strong><span>{event.date}</span></div>
-                  <fieldset><legend>Will {guest.name.split(' ')[0]} be attending?</legend>
-                    <label className={response.attendance === 'yes' ? 'choice selected' : 'choice'}><input type="radio" name={key} value="yes" checked={response.attendance === 'yes'} onChange={() => updateResponse(key, { attendance: 'yes' })} required /> Yes</label>
-                    <label className={response.attendance === 'no' ? 'choice selected' : 'choice'}><input type="radio" name={key} value="no" checked={response.attendance === 'no'} onChange={() => updateResponse(key, { attendance: 'no' })} /> No</label>
-                  </fieldset>
-
-                </div>;
-              })}
-              <label className="allergy-label" htmlFor={`allergy-${guest.id}`}>Allergies or dietary requirements <span>(optional)</span></label>
-              <textarea id={`allergy-${guest.id}`} rows={2} value={responses[guest.id]?.allergies ?? ''} onChange={(e) => updateResponse(guest.id, { allergies: e.target.value })} placeholder="Please tell us about any allergies or dietary requirements." />
-            </article>)}
-            {error && <p className="form-error" role="alert">{error}</p>}
-            <p className="form-hint">You can return using the same name and household code to amend your response before 1 September 2027.</p>
-            <button className="button-gold submit-rsvp" type="submit">Submit household RSVP <ArrowRight size={16} /></button>
-          </form>}
-      </>}
+    {!household && <form className="lookup-form" onSubmit={lookup}>
+      <label htmlFor="guest-name">Full name of person registering</label><input id="guest-name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="Enter full name" required />
+      <label htmlFor="household-code">Household reference code</label><input id="household-code" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} autoComplete="off" placeholder="Enter household reference code" required />
+      <button className="button-gold" type="submit" disabled={loading}>{loading ? 'Checking invitation…' : <>Enter website <ArrowRight size={16} /></>}</button>
+    </form>}
+    {error && <p className="form-error" role="alert">{error}</p>}
+    {household && <>
+      <div className="household-heading"><div><p className="eyebrow">INVITATION FOUND</p><h2>Welcome, {household.registrant}</h2><p>{household.members.length} household members included</p></div>
+        <button className="back-link" type="button" onClick={() => { onClearHousehold(); setError(''); }}> <ChevronLeft size={16} /> Change details</button></div>
+      {!rsvpOpen ? <div className="rsvp-closed"><strong>Online RSVPs have now closed.</strong><span>Please contact the wedding hosts if you need to make a change.</span></div> : submitted ? <div className="rsvp-success">
+          <CheckCircle2 size={34} />
+          <h2>Thank you for responding</h2>
+          <p>Your household RSVP has been saved successfully. You can return using the same invitation details to review or amend your responses before the deadline.</p>
+          <button className="button-gold" type="button" onClick={() => setSubmitted(false)}>Review responses</button>
+        </div> : <form className="responses-form" onSubmit={submit}>
+          {household.members.map((guest) => <article className="guest-response-card" key={guest.id}>
+            <h3>{guest.name}</h3>
+            {orderedEvents.map((invitedEvent) => {
+              const key = `${guest.id}:${invitedEvent.eventId}`;
+              const response = responses[key] ?? { attendance: '', allergies: '' };
+              const localEvent = events.find((item) => item.id === invitedEvent.eventId);
+              return <div className="guest-event-response" key={invitedEvent.eventId}>
+                <div className="response-event-title"><strong>{invitedEvent.name}</strong><span>{localEvent?.date ?? formatEventDate(invitedEvent.date)}</span></div>
+                <fieldset><legend>Will {guest.name.split(' ')[0]} be attending?</legend>
+                  <label className={response.attendance === 'yes' ? 'choice selected' : 'choice'}><input type="radio" name={key} value="yes" checked={response.attendance === 'yes'} onChange={() => setResponses((current) => ({ ...current, [key]: { ...response, attendance: 'yes' } }))} required /> Yes</label>
+                  <label className={response.attendance === 'no' ? 'choice selected' : 'choice'}><input type="radio" name={key} value="no" checked={response.attendance === 'no'} onChange={() => setResponses((current) => ({ ...current, [key]: { ...response, attendance: 'no' } }))} /> No</label>
+                </fieldset>
+              </div>;
+            })}
+            <label className="allergy-label" htmlFor={`allergy-${guest.id}`}>Allergies or dietary requirements <span>(optional)</span></label>
+            <textarea id={`allergy-${guest.id}`} rows={2} value={responses[guest.id]?.allergies ?? ''} onChange={(e) => updateResponse(guest.id, { allergies: e.target.value })} placeholder="Please tell us about any allergies or dietary requirements." />
+          </article>)}
+          {error && <p className="form-error" role="alert">{error}</p>}
+          <p className="form-hint">You can return using the same name and household code to amend your response before 1 September 2027.</p>
+          <button className="button-gold submit-rsvp" type="submit" disabled={submitting}>{submitting ? 'Saving your RSVP…' : <>Submit household RSVP <ArrowRight size={16} /></>}</button>
+        </form>}
     </>}
-    {household && <div className="rsvp-notice"><CalendarDays size={20} /><div><strong>Kindly respond by 1 September 2027</strong><span>This is a provisional date and may be updated by the hosts.</span></div></div>}
-    <p className="demo-disclaimer">Preview only · Sample guest records · Responses are not saved or sent.</p>
+    {household && <div className="rsvp-notice"><CalendarDays size={20} /><div><strong>Kindly respond by {new Date(`${deadline}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</strong><span>This is a provisional date and may be updated by the hosts.</span></div></div>}
+    <p className="demo-disclaimer">Invitation details are checked against the private guest list. Your responses are handled securely.</p>
   </section>;
 }
-
 export default App;
