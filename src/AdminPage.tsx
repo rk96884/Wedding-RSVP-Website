@@ -19,6 +19,7 @@ export default function AdminPage() {
   const [overview, setOverview] = useState<Overview | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
+  const [isMockData, setIsMockData] = useState(false);
 
   const loadOverview = async () => {
     setLoading(true);
@@ -30,11 +31,12 @@ export default function AdminPage() {
         body: '{}',
         credentials: 'same-origin',
       });
-      const result = await response.json() as { ok?: boolean; error?: string; overview?: Overview };
+      const result = await response.json() as { ok?: boolean; error?: string; overview?: Overview; mock?: boolean };
       if (!response.ok || !result.ok || !result.overview) {
         throw new Error(result.error || 'Unable to load the admin overview.');
       }
       setOverview(result.overview);
+      setIsMockData(result.mock === true);
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : 'Unable to load the admin overview.');
     } finally {
@@ -59,6 +61,7 @@ export default function AdminPage() {
         <div className="admin-secure"><ShieldCheck size={17} /> Secure access</div>
       </header>
 
+      {isMockData && <div className="admin-message" role="status">Local preview · illustrative sample figures only · no guest workbook connected</div>}
       {loading && <div className="admin-message">Loading the wedding overview…</div>}
       {error && <div className="admin-error" role="alert">{error}</div>}
 
