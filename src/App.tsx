@@ -1,6 +1,7 @@
 import { useState, type Dispatch, type FormEvent, type SetStateAction } from 'react';
 import { ArrowDown, ArrowRight, CalendarDays, CheckCircle2, ChevronLeft, MapPin, Menu, ShieldCheck, X } from 'lucide-react';
 import { events, weddingDetails, type WeddingEvent } from './data/events';
+import AdminPage from './AdminPage';
 import { lookupHousehold, submitHouseholdRsvp, type HouseholdLookup, type LookupSuccess, type RsvpEvent } from './services/rsvpApi';
 
 type Page = 'home' | string | 'rsvp';
@@ -44,6 +45,10 @@ function toWeddingEvent(event: RsvpEvent): WeddingEvent {
 }
 
 function App() {
+  return window.location.pathname.startsWith('/admin') ? <AdminPage /> : <GuestApp />;
+}
+
+function GuestApp() {
   const [page, setPage] = useState<Page>('rsvp');
   const [menuOpen, setMenuOpen] = useState(false);
   const [verifiedHousehold, setVerifiedHousehold] = useState<HouseholdLookup | null>(null);
