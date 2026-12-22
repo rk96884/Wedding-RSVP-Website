@@ -134,3 +134,10 @@ Do not expose any of these values in `VITE_` variables or browser code. Keep the
 3. Confirm the final guest lists, household groupings, event details and event eligibility with the hosts.
 4. Generate and distribute random household invitation codes.
 5. Complete launch security, accessibility and operational checks before using live guest data.
+
+
+### Household management (admin preview)
+
+The authenticated admin directory supports editing an existing household's guest-list side, active member names, member list and invited event assignments. Removed members are marked inactive rather than deleted, preserving historical RSVP and dietary records. New members receive server-generated guest IDs. The household reference ID and invitation-code hash are not editable or returned by the admin API. Changes are recorded in the AuditLog without writing guest names into audit details.
+
+The admin household update is available through the protected `POST /api/admin/household` Pages Function and the Apps Script `adminUpdateHousehold` action. Event assignment is validated against each event's host side. Local sample mode simulates edits in browser memory only; it never writes to the test workbook. Before using the live admin editor, update the bound Apps Script project from `google-apps-script/Code.gs` and deploy a new web-app version.
