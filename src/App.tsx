@@ -162,8 +162,7 @@ function RsvpPage({ household, sessionToken, responses, setResponses, onHousehol
     {household && <>
       <div className="household-heading"><div><p className="eyebrow">INVITATION FOUND</p><h2>Welcome, {household.registrant}</h2><p>{household.members.length} household members included</p></div>
         <button className="back-link" type="button" onClick={() => { onClearHousehold(); setError(''); }}> <ChevronLeft size={16} /> Change details</button></div>
-      {!rsvpOpen ? <div className="rsvp-closed"><strong>Online RSVPs have now closed.</strong><span>Please contact the wedding hosts if you need to make a change.</span></div> :
-        {submitted ? <div className="rsvp-success">
+      {!rsvpOpen ? <div className="rsvp-closed"><strong>Online RSVPs have now closed.</strong><span>Please contact the wedding hosts if you need to make a change.</span></div> : submitted ? <div className="rsvp-success">
           <CheckCircle2 size={34} />
           <h2>Thank you for responding</h2>
           <p>Your household RSVP has been saved successfully. You can return using the same invitation details to review or amend your responses before the deadline.</p>
