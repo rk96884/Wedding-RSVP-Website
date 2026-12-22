@@ -41,6 +41,9 @@ Keep the deployment URL in local environment configuration. Do not commit `.env.
 - RSVP submissions are saved through the authenticated backend session.
 - The RSVP deadline is returned by the backend and displayed by the frontend.
 - The frontend does not store the session token in local storage.
+- An initial host dashboard is available at `/admin`, with its data served through a server-side Pages Function.
+- Admin API requests validate Cloudflare Access JWTs and an explicit administrator email allowlist before the server contacts Apps Script.
+- The Apps Script admin overview action requires a separate server-held secret; this secret is never sent to browser code.
 
 ## Fictional test households
 
@@ -108,10 +111,26 @@ The backend guide documents workbook initialisation, fictional demo data, Apps S
 - Treat the household code as a shared invitation credential, not strong identity verification. Anyone given the code may be able to share it.
 - Keep real guest data, allergy information, codes, spreadsheet IDs and deployment URLs out of the repository.
 
+## Admin dashboard foundation
+
+The initial admin dashboard is served at `/admin`. It currently provides a read-only overview using aggregate counts only. Guest-level management, event assignment, dietary reports, exports and manual RSVP corrections are planned as subsequent stages.
+
+The admin area must be protected by Cloudflare Access path-based applications for both `/admin*` and `/api/admin*`, with an Allow policy limited to named administrator email addresses. The Pages Function independently verifies the `Cf-Access-Jwt-Assertion` signature, issuer, audience and email allowlist. Do not rely on the Access login page alone or on client-side route hiding.
+
+Configure these Cloudflare Pages Production variables/secrets:
+
+- `RSVP_API_URL`: deployed Apps Script Web App URL.
+- `RSVP_ADMIN_API_SECRET`: high-entropy secret shared only with Apps Script Script Properties as `ADMIN_API_SECRET`.
+- `CF_ACCESS_TEAM_DOMAIN`: Cloudflare Access team issuer URL, for example `https://your-team.cloudflareaccess.com`.
+- `CF_ACCESS_AUD`: Access application audience tag for the admin path application.
+- `ADMIN_EMAILS`: comma-separated exact email addresses permitted to administer the wedding.
+
+Do not expose any of these values in `VITE_` variables or browser code. Keep the public guest website outside the Access-protected paths.
+
 ## Planned work
 
-1. Complete final review and end-to-end testing of both bride and groom guest journeys.
-2. Confirm the final guest lists, household groupings, event details and event eligibility with the hosts.
-3. Generate and distribute random household invitation codes.
-4. Build private host-only admin tools and confirm the process for manual corrections.
+1. Complete Access configuration and test unauthenticated, authorised and unauthorised admin requests.
+2. Add household and guest management, event assignments, RSVP review, dietary reports, exports and audited manual corrections.
+3. Confirm the final guest lists, household groupings, event details and event eligibility with the hosts.
+4. Generate and distribute random household invitation codes.
 5. Complete launch security, accessibility and operational checks before using live guest data.
