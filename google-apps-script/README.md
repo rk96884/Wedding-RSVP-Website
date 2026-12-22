@@ -103,7 +103,17 @@ The server checks both settings on lookup and submission and fails closed if eit
 - The API returns only the authenticated household's information, not the guest list or spreadsheet contents.
 - A household code is a shared invitation credential, not strong identity proof. Anyone who knows both the code and a household member's name may be able to access that household's RSVP.
 
-## 6. Test and launch safeguards
+## 6. Admin dashboard security
+
+The initial host dashboard is served at `/admin` and reads aggregate counts through `/api/admin/overview`. It does not return guest names, invitation codes or individual dietary notes.
+
+The Pages Function requires all of the following Cloudflare Pages Production variables/secrets: `RSVP_API_URL`, `RSVP_ADMIN_API_SECRET`, `CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD` and `ADMIN_EMAILS`. Configure Cloudflare Access self-hosted applications for the exact path patterns `/admin*` and `/api/admin*`, each with an Allow policy for the approved host email addresses. Do not protect the entire `wedding-rsvp-website.pages.dev` hostname, because guests must continue to use the public RSVP website.
+
+The Pages Function verifies the Access JWT signature, issuer and audience, then checks the email against `ADMIN_EMAILS`. It adds `ADMIN_API_SECRET` server-side when calling Apps Script. Apps Script compares this with its Script Property of the same name before returning the overview. A direct public call to the Apps Script admin action without the secret is rejected. Keep the secret high entropy and rotate it if it is exposed.
+
+For current path-based Access behaviour, see [Cloudflare Access application paths](https://developers.cloudflare.com/cloudflare-one/access-controls/policies/app-paths/). For the Pages Function runtime, see [Cloudflare Pages Functions](https://developers.cloudflare.com/pages/functions/).
+
+## 7. Test and launch safeguards
 
 The backend and deployed test API have been exercised for health check, household lookup, session creation, authenticated submission, invalid credentials, invalid/expired sessions, unauthorised events, incomplete attendance and dietary submissions, rate limiting, RSVP closure, and POST request validation (missing/empty body, malformed JSON, non-object JSON and oversized body). The React frontend has also been tested against the deployed test API.
 
