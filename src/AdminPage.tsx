@@ -47,7 +47,11 @@ export default function AdminPage() {
 
   useEffect(() => { void loadOverview(); }, []);
 
-  const formatDate = (value: string) => value\n    ? new Date(`${value}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })\n    : 'Date to be confirmed';\n\n  const deadline = overview?.deadline
+  const formatDate = (value: string) => value
+    ? new Date(`${value}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+    : 'Date to be confirmed';
+
+  const deadline = overview?.deadline
     ? new Date(`${overview.deadline}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
     : 'Not configured';
 
