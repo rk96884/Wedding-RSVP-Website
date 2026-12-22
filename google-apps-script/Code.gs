@@ -362,9 +362,11 @@ function adminUpdateHousehold_(payload) {
       return isTrue_(row.active);
     });
     const allowedEventIds = {};
-    activeEvents.forEach(function (event) { allowedEventIds[event.eventId] = true; });
+    activeEvents.forEach(function (event) {
+      allowedEventIds[event.eventId] = event.hostSide === 'both' || event.hostSide === guestListSide;
+    });
     if (cleanEventIds.some(function (eventId) { return !allowedEventIds[eventId]; })) {
-      return { ok: false, error: 'One or more selected events are no longer available.' };
+      return { ok: false, error: 'One or more selected events are unavailable to this guest list.' };
     }
 
     const existingGuests = getRows_(SHEETS.guests);
