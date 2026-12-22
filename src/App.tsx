@@ -48,6 +48,7 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [verifiedHousehold, setVerifiedHousehold] = useState<HouseholdLookup | null>(null);
   const [sessionToken, setSessionToken] = useState<string | null>(null);
+  const [rsvpDeadline, setRsvpDeadline] = useState<string>(weddingDetails.rsvpDeadline);
   const [responses, setResponses] = useState<Record<string, GuestResponse>>({});
   const navigate = (next: Page) => {
     setPage(next); setMenuOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -77,7 +78,7 @@ function App() {
       <main>
         {page === 'home' && <HomePage onNavigate={navigate} visibleEvents={visibleEvents} isVerified={Boolean(verifiedHousehold)} />}
         {activeEvent && <EventPage event={activeEvent} onRsvp={() => navigate('rsvp')} />}
-        {page === 'rsvp' && <RsvpPage household={verifiedHousehold} sessionToken={sessionToken} responses={responses} setResponses={setResponses} onHouseholdVerified={(result) => { setVerifiedHousehold(result.household); setSessionToken(result.sessionToken); const next: Record<string, GuestResponse> = {}; result.household.members.forEach((guest) => { next[guest.id] = { attendance: '', allergies: result.responses.dietary[guest.id] ?? '' }; result.household.events.forEach((event) => { next[`${guest.id}:${event.eventId}`] = { attendance: result.responses.attendance[`${guest.id}:${event.eventId}`] ?? '', allergies: '' }; }); }); setResponses(next); navigate('home'); }} onClearHousehold={() => { setVerifiedHousehold(null); setSessionToken(null); setResponses({}); navigate('rsvp'); }} />}
+        {page === 'rsvp' && <RsvpPage household={verifiedHousehold} sessionToken={sessionToken} deadline={rsvpDeadline} responses={responses} setResponses={setResponses} onHouseholdVerified={(result) => { setVerifiedHousehold(result.household); setSessionToken(result.sessionToken); setRsvpDeadline(result.deadline); const next: Record<string, GuestResponse> = {}; result.household.members.forEach((guest) => { next[guest.id] = { attendance: '', allergies: result.responses.dietary[guest.id] ?? '' }; result.household.events.forEach((event) => { next[`${guest.id}:${event.eventId}`] = { attendance: result.responses.attendance[`${guest.id}:${event.eventId}`] ?? '', allergies: '' }; }); }); setResponses(next); navigate('home'); }} onClearHousehold={() => { setVerifiedHousehold(null); setSessionToken(null); setRsvpDeadline(weddingDetails.rsvpDeadline); setResponses({}); navigate('rsvp'); }} />}
       </main>
       {verifiedHousehold && <footer className="site-footer">
         <img className="footer-logo" src="/images/gr-monogram-transparent.webp" alt="GR" />
@@ -119,7 +120,7 @@ function EventPage({ event, onRsvp }: { event: WeddingEvent; onRsvp: () => void 
   </section>;
 }
 
-function RsvpPage({ household, sessionToken, responses, setResponses, onHouseholdVerified, onClearHousehold }: { household: HouseholdLookup | null; sessionToken: string | null; responses: Record<string, GuestResponse>; setResponses: Dispatch<SetStateAction<Record<string, GuestResponse>>>; onHouseholdVerified: (result: LookupSuccess) => void; onClearHousehold: () => void }) {
+function RsvpPage({ household, sessionToken, deadline, responses, setResponses, onHouseholdVerified, onClearHousehold }: { household: HouseholdLookup | null; sessionToken: string | null; deadline: string; responses: Record<string, GuestResponse>; setResponses: Dispatch<SetStateAction<Record<string, GuestResponse>>>; onHouseholdVerified: (result: LookupSuccess) => void; onClearHousehold: () => void }) {
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
@@ -233,7 +234,7 @@ function RsvpPage({ household, sessionToken, responses, setResponses, onHousehol
           <button className="button-gold submit-rsvp" type="submit" disabled={submitting}>{submitting ? 'Saving your RSVP…' : <>Submit household RSVP <ArrowRight size={16} /></>}</button>
         </form>}
     </>}
-    {household && <div className="rsvp-notice"><CalendarDays size={20} /><div><strong>Kindly respond by {new Date(`${weddingDetails.rsvpDeadline}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</strong><span>This is a provisional date and may be updated by the hosts.</span></div></div>}
+    {household && <div className="rsvp-notice"><CalendarDays size={20} /><div><strong>Kindly respond by {new Date(`${deadline}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</strong><span>This is a provisional date and may be updated by the hosts.</span></div></div>}
     <p className="demo-disclaimer">Invitation details are checked against the private guest list. Your responses are handled securely.</p>
   </section>;
 }
