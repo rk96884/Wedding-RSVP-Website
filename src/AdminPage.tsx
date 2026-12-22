@@ -290,7 +290,17 @@ const loadHouseholds = async () => {
                             <div className="admin-household-editor">
                               <h4>Edit household</h4>
                               <label>Guest list
-                                <select value={householdDraft.guestListSide} onChange={(event) => setHouseholdDraft({ ...householdDraft, guestListSide: event.target.value as 'bride' | 'groom' })}>
+                                <select value={householdDraft.guestListSide} onChange={(event) => {
+                                  const nextSide = event.target.value as 'bride' | 'groom';
+                                  setHouseholdDraft({
+                                    ...householdDraft,
+                                    guestListSide: nextSide,
+                                    eventIds: householdDraft.eventIds.filter((eventId) => {
+                                      const selectedEvent = activeEvents.find((item) => item.eventId === eventId);
+                                      return selectedEvent && (selectedEvent.hostSide === 'both' || selectedEvent.hostSide === nextSide);
+                                    }),
+                                  });
+                                }}>
                                   <option value="bride">Riya's guest list</option><option value="groom">Guvraj's guest list</option>
                                 </select>
                               </label>
