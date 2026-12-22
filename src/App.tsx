@@ -1,13 +1,47 @@
 import { useState, type Dispatch, type FormEvent, type SetStateAction } from 'react';
 import { ArrowDown, ArrowRight, CalendarDays, CheckCircle2, ChevronLeft, MapPin, Menu, ShieldCheck, X } from 'lucide-react';
 import { events, weddingDetails, type WeddingEvent } from './data/events';
-import { lookupHousehold, submitHouseholdRsvp, type HouseholdLookup, type LookupSuccess } from './services/rsvpApi';
+import { lookupHousehold, submitHouseholdRsvp, type HouseholdLookup, type LookupSuccess, type RsvpEvent } from './services/rsvpApi';
 
-type Page = 'home' | WeddingEvent['id'] | 'rsvp';
+type Page = 'home' | string | 'rsvp';
 type Attendance = 'yes' | 'no' | '';
 type GuestResponse = { attendance: Attendance; allergies: string };
 
+function formatEventDate(value: string): string {
+  if (!value) return 'Date to be confirmed';
+  const parsed = new Date(`${value}T12:00:00`);
+  if (Number.isNaN(parsed.getTime())) return value;
+  return parsed.toLocaleDateString('en-GB', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+}
 
+function toWeddingEvent(event: RsvpEvent): WeddingEvent {
+  const existing = events.find((item) => item.id === event.eventId);
+  if (existing) {
+    return {
+      ...existing,
+      title: event.name || existing.title,
+      date: formatEventDate(event.date) || existing.date,
+      description: event.details || existing.description,
+    };
+  }
+
+  return {
+    id: event.eventId,
+    eyebrow: 'A special wedding celebration',
+    title: event.name,
+    date: formatEventDate(event.date),
+    time: 'Further details to follow',
+    venue: 'Venue details to follow',
+    address: [],
+    schedule: [],
+    description: event.details || 'Further details about this celebration will be shared by the wedding hosts.',
+  };
+}
 
 function App() {
   const [page, setPage] = useState<Page>('rsvp');
@@ -18,7 +52,7 @@ function App() {
   const navigate = (next: Page) => {
     setPage(next); setMenuOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' });
   };
-  const visibleEvents = verifiedHousehold ? events.filter((event) => verifiedHousehold.invitedEvents.includes(event.id)) : [];
+  const visibleEvents = verifiedHousehold ? verifiedHousehold.events.map(toWeddingEvent) : [];
   const activeEvent = visibleEvents.find((event) => event.id === page);
   return (
     <div className="site-shell">
@@ -32,7 +66,7 @@ function App() {
         </button>}
         {verifiedHousehold && <nav id="primary-navigation" className={menuOpen ? 'main-nav is-open' : 'main-nav'} aria-label="Main navigation">
           <button className={page === 'home' ? 'active' : ''} onClick={() => navigate('home')}>Home</button>
-          {visibleEvents.map((event) => <button key={event.id} className={page === event.id ? 'active' : ''} onClick={() => navigate(event.id)}>{event.id === 'anand-karaj' ? 'Anand Karaj' : event.id === 'reception' ? 'Reception' : 'Jaggo'}</button>)}
+          {visibleEvents.map((event) => <button key={event.id} className={page === event.id ? 'active' : ''} onClick={() => navigate(event.id)}>{event.title}</button>)}
           <button className="nav-rsvp" onClick={() => navigate('rsvp')}>RSVP <ArrowRight size={15} /></button>
         </nav>}
       </header>
