@@ -119,7 +119,13 @@ function doPost(e) {
       return json_(genericError);
     }
 
-    const payload = JSON.parse(contents);
+    let payload;
+    try {
+      payload = JSON.parse(contents);
+    } catch (parseError) {
+      // Invalid client JSON is expected input validation, not a server error.
+      return json_(genericError);
+    }
 
     if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
       return json_(genericError);
