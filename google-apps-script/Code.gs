@@ -131,6 +131,7 @@ function doPost(e) {
       return json_(genericError);
     }
 
+    if (payload.action === 'adminOverview') return json_(adminOverview_(payload));
     if (payload.action === 'lookup') return json_(lookupHousehold_(payload));
     if (payload.action === 'submit') return json_(submitRsvp_(payload));
     return json_(genericError);
@@ -138,6 +139,76 @@ function doPost(e) {
     console.error(error && error.stack ? error.stack : error);
     return json_(genericError);
   }
+}
+
+/**
+ * Private admin overview endpoint. Requests must come through the authenticated
+ * Cloudflare Pages Function, which injects ADMIN_API_SECRET server-side.
+ * Never expose this secret to browser code.
+ */
+function adminOverview_(payload) {
+  const expectedSecret = PropertiesService.getScriptProperties().getProperty('ADMIN_API_SECRET') || '';
+  const suppliedSecret = String(payload.adminSecret || '');
+  if (!expectedSecret || !constantTimeEquals_(expectedSecret, suppliedSecret)) {
+    return { ok: false, error: 'Unauthorised' };
+  }
+
+  const households = getRows_(SHEETS.households).filter(function (row) { return isTrue_(row.active); });
+  const guests = getRows_(SHEETS.guests).filter(function (row) { return isTrue_(row.active); });
+  const events = getRows_(SHEETS.events).filter(function (row) { return isTrue_(row.active); });
+  const householdEvents = getRows_(SHEETS.householdEvents);
+  const responses = getRows_(SHEETS.responses);
+  const activeHouseholdIds = {};
+  const activeEventIds = {};
+  const guestsByHousehold = {};
+
+  households.forEach(function (row) { activeHouseholdIds[row.householdId] = true; });
+  events.forEach(function (row) { activeEventIds[row.eventId] = true; });
+  guests.forEach(function (row) {
+    guestsByHousehold[row.householdId] = (guestsByHousehold[row.householdId] || 0) + 1;
+  });
+
+  let expectedResponses = 0;
+  householdEvents.forEach(function (row) {
+    if (activeHouseholdIds[row.householdId] && activeEventIds[row.eventId]) {
+      expectedResponses += guestsByHousehold[row.householdId] || 0;
+    }
+  });
+
+  const validGuestIds = {};
+  guests.forEach(function (row) { validGuestIds[row.guestId] = true; });
+  const validHouseholdIds = activeHouseholdIds;
+  const validResponseKeys = {};
+  responses.forEach(function (row) {
+    if (validHouseholdIds[row.householdId] && validGuestIds[row.guestId] && activeEventIds[row.eventId]) {
+      validResponseKeys[row.householdId + ':' + row.guestId + ':' + row.eventId] = true;
+    }
+  });
+
+  return {
+    ok: true,
+    overview: {
+      households: households.length,
+      brideHouseholds: households.filter(function (row) { return row.guestListSide === 'bride'; }).length,
+      groomHouseholds: households.filter(function (row) { return row.guestListSide === 'groom'; }).length,
+      guests: guests.length,
+      activeEvents: events.length,
+      expectedResponses: expectedResponses,
+      submittedResponses: Object.keys(validResponseKeys).length,
+      outstandingResponses: Math.max(0, expectedResponses - Object.keys(validResponseKeys).length),
+      rsvpEnabled: String(getSetting_('RSVP_ENABLED')).trim().toUpperCase() === 'TRUE',
+      deadline: getSetting_('RSVP_DEADLINE') || ''
+    }
+  };
+}
+
+function constantTimeEquals_(left, right) {
+  if (!left || !right || left.length !== right.length) return false;
+  let difference = 0;
+  for (let index = 0; index < left.length; index++) {
+    difference |= left.charCodeAt(index) ^ right.charCodeAt(index);
+  }
+  return difference === 0;
 }
 
 function lookupHousehold_(payload) {
