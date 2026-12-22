@@ -19,7 +19,7 @@ interface Overview {
   outstandingResponses: number;
   rsvpEnabled: boolean;
   deadline: string;
-  eventOverview: Array<{ eventId: string; name: string; date: string; hostSide: string; invitedHouseholds: number; invitedGuests: number; submittedResponses: number; outstandingResponses: number; attending: number; notAttending: number }>;
+  eventOverview: Array<{ eventId: string; guestListSide: 'bride' | 'groom'; name: string; date: string; invitedHouseholds: number; invitedGuests: number; submittedResponses: number; outstandingResponses: number; attending: number; notAttending: number }>;
 }
 
 const json = (data: unknown, status = 200) =>
@@ -50,12 +50,13 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
         rsvpEnabled: true,
         deadline: '2027-09-01',
         eventOverview: [
-          { eventId: 'jaggo', name: "Riya's Jaggo", date: '2027-10-16', hostSide: 'bride', invitedHouseholds: 1, invitedGuests: 3, submittedResponses: 2, outstandingResponses: 1, attending: 2, notAttending: 0 },
-          { eventId: 'guvraj-mehndi', name: "Guvraj's Mehndi", date: '2027-10-20', hostSide: 'groom', invitedHouseholds: 1, invitedGuests: 2, submittedResponses: 1, outstandingResponses: 1, attending: 1, notAttending: 0 },
-          { eventId: 'guvraj-sangeet', name: "Guvraj's Sangeet", date: '2027-10-21', hostSide: 'groom', invitedHouseholds: 1, invitedGuests: 2, submittedResponses: 0, outstandingResponses: 2, attending: 0, notAttending: 0 },
-          { eventId: 'anand-karaj', name: 'Anand Karaj', date: '2027-10-22', hostSide: 'both', invitedHouseholds: 2, invitedGuests: 5, submittedResponses: 3, outstandingResponses: 2, attending: 3, notAttending: 0 },
-          { eventId: 'reception', name: 'Wedding Reception', date: '2027-10-23', hostSide: 'both', invitedHouseholds: 2, invitedGuests: 5, submittedResponses: 1, outstandingResponses: 4, attending: 1, notAttending: 0 },
-        ],
+          { eventId: 'jaggo', guestListSide: 'bride', name: "Riya's Jaggo", date: '2027-10-16', invitedHouseholds: 1, invitedGuests: 3, submittedResponses: 2, outstandingResponses: 1, attending: 2, notAttending: 0 },
+          { eventId: 'anand-karaj', guestListSide: 'bride', name: 'Anand Karaj', date: '2027-10-22', invitedHouseholds: 2, invitedGuests: 5, submittedResponses: 3, outstandingResponses: 2, attending: 3, notAttending: 0 },
+          { eventId: 'reception', guestListSide: 'bride', name: 'Wedding Reception', date: '2027-10-23', invitedHouseholds: 2, invitedGuests: 5, submittedResponses: 1, outstandingResponses: 4, attending: 1, notAttending: 0 },
+          { eventId: 'guvraj-mehndi', guestListSide: 'groom', name: "Guvraj's Mehndi", date: '2027-10-20', invitedHouseholds: 1, invitedGuests: 2, submittedResponses: 1, outstandingResponses: 1, attending: 1, notAttending: 0 },
+          { eventId: 'guvraj-sangeet', guestListSide: 'groom', name: "Guvraj's Sangeet", date: '2027-10-21', invitedHouseholds: 1, invitedGuests: 2, submittedResponses: 0, outstandingResponses: 2, attending: 0, notAttending: 0 },
+          { eventId: 'reception', guestListSide: 'groom', name: 'Wedding Reception', date: '2027-10-23', invitedHouseholds: 1, invitedGuests: 2, submittedResponses: 1, outstandingResponses: 1, attending: 1, notAttending: 0 },
+        ],,
       };
       return json({ ok: true, mock: true, overview });
     }
