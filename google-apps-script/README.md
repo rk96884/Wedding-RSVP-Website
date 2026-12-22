@@ -66,7 +66,7 @@ For later Apps Script changes, use **Deploy → Manage deployments → Edit → 
 - `POST action=lookup`: verifies the supplied household member name and invitation code. On success, returns a short-lived session token, that household's active members, explicitly invited active events, and saved attendance/dietary responses.
 - `POST action=submit`: accepts the session token and the complete attendance and dietary response for the household. The server validates the session, household membership, event eligibility, required answers and dietary entries before saving.
 
-Send POST requests with `Content-Type: text/plain;charset=utf-8` and a JSON body. This avoids a browser CORS preflight. The frontend has been tested in the browser against the deployed test API for household lookup, saved-response display and RSVP submission.
+Send POST requests with `Content-Type: text/plain;charset=utf-8` and a JSON body. This avoids a browser CORS preflight. The endpoint rejects missing or empty bodies, malformed JSON, JSON values other than an object, and request bodies larger than 50 KB. These invalid requests receive the same generic error response; malformed client JSON is not logged as a server exception. The frontend has been tested in the browser against the deployed test API for household lookup, saved-response display and RSVP submission.
 
 ### Local frontend configuration
 
@@ -89,7 +89,7 @@ The Settings tab starts with:
 - `RSVP_DEADLINE`: `2027-09-01` (provisional).
 - `RSVP_ENABLED`: `TRUE`.
 
-The server checks both settings on lookup and submission. Setting `RSVP_ENABLED` to `FALSE`, or passing the deadline in the Europe/London time zone, closes online RSVP access: guests cannot start a new lookup or submit an existing session. Hosts can still make manual corrections in the private spreadsheet.
+The server checks both settings on lookup and submission and fails closed if either setting is missing or invalid. `RSVP_ENABLED` must be exactly `TRUE` (case-insensitive, with surrounding whitespace ignored). `RSVP_DEADLINE` must be a real calendar date in `YYYY-MM-DD` format. Setting `RSVP_ENABLED` to `FALSE`, using an invalid/missing setting, or passing the deadline in the Europe/London time zone closes online RSVP access: guests cannot start a new lookup or submit an existing session. Hosts can still make manual corrections in the private spreadsheet.
 
 ## 5. Current security controls
 
@@ -105,7 +105,7 @@ The server checks both settings on lookup and submission. Setting `RSVP_ENABLED`
 
 ## 6. Test and launch safeguards
 
-The backend and deployed test API have been exercised for health check, household lookup, session creation, authenticated submission, invalid credentials, invalid/expired sessions, unauthorised events, incomplete attendance and dietary submissions, rate limiting, and RSVP closure. The React frontend has also been tested against the deployed test API.
+The backend and deployed test API have been exercised for health check, household lookup, session creation, authenticated submission, invalid credentials, invalid/expired sessions, unauthorised events, incomplete attendance and dietary submissions, rate limiting, RSVP closure, and POST request validation (missing/empty body, malformed JSON, non-object JSON and oversized body). The React frontend has also been tested against the deployed test API.
 
 Before launch:
 
