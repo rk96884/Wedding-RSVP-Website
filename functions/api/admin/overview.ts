@@ -56,7 +56,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
           { eventId: 'guvraj-mehndi', guestListSide: 'groom', name: "Guvraj's Mehndi", date: '2027-10-20', invitedHouseholds: 1, invitedGuests: 2, submittedResponses: 1, outstandingResponses: 1, attending: 1, notAttending: 0 },
           { eventId: 'guvraj-sangeet', guestListSide: 'groom', name: "Guvraj's Sangeet", date: '2027-10-21', invitedHouseholds: 1, invitedGuests: 2, submittedResponses: 0, outstandingResponses: 2, attending: 0, notAttending: 0 },
           { eventId: 'reception', guestListSide: 'groom', name: 'Wedding Reception', date: '2027-10-23', invitedHouseholds: 1, invitedGuests: 2, submittedResponses: 1, outstandingResponses: 1, attending: 1, notAttending: 0 },
-        ],,
+        ],
       };
       return json({ ok: true, mock: true, overview });
     }
