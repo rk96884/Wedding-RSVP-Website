@@ -210,7 +210,7 @@ function RsvpPage({ household, sessionToken, responses, setResponses, onHousehol
               const response = responses[key] ?? { attendance: '', allergies: '' };
               const localEvent = events.find((item) => item.id === invitedEvent.eventId);
               return <div className="guest-event-response" key={invitedEvent.eventId}>
-                <div className="response-event-title"><strong>{invitedEvent.name}</strong><span>{localEvent?.date ?? invitedEvent.date}</span></div>
+                <div className="response-event-title"><strong>{invitedEvent.name}</strong><span>{localEvent?.date ?? formatEventDate(invitedEvent.date)}</span></div>
                 <fieldset><legend>Will {guest.name.split(' ')[0]} be attending?</legend>
                   <label className={response.attendance === 'yes' ? 'choice selected' : 'choice'}><input type="radio" name={key} value="yes" checked={response.attendance === 'yes'} onChange={() => setResponses((current) => ({ ...current, [key]: { ...response, attendance: 'yes' } }))} required /> Yes</label>
                   <label className={response.attendance === 'no' ? 'choice selected' : 'choice'}><input type="radio" name={key} value="no" checked={response.attendance === 'no'} onChange={() => setResponses((current) => ({ ...current, [key]: { ...response, attendance: 'no' } }))} /> No</label>
