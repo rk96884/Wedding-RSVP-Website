@@ -105,14 +105,32 @@ function doGet() {
 }
 
 function doPost(e) {
+  const genericError = { ok: false, error: 'Unable to process this request. Please try again.' };
+
   try {
-    const payload = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    const contents = e && e.postData && e.postData.contents;
+
+    if (typeof contents !== 'string' || !contents.trim()) {
+      return json_(genericError);
+    }
+
+    // RSVP submissions are small; reject unexpectedly large request bodies.
+    if (contents.length > 50 * 1024) {
+      return json_(genericError);
+    }
+
+    const payload = JSON.parse(contents);
+
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+      return json_(genericError);
+    }
+
     if (payload.action === 'lookup') return json_(lookupHousehold_(payload));
     if (payload.action === 'submit') return json_(submitRsvp_(payload));
-    return json_({ ok: false, error: 'Unable to process this request. Please try again.' });
+    return json_(genericError);
   } catch (error) {
     console.error(error && error.stack ? error.stack : error);
-    return json_({ ok: false, error: 'Unable to process this request. Please try again.' });
+    return json_(genericError);
   }
 }
 
@@ -1336,4 +1354,33 @@ function testRsvpConfigurationValidation() {
   }
 
   console.log('PASS: RSVP configuration validation tests passed.');
+}
+
+function testDoPostRequestValidation() {
+  const genericError = 'Unable to process this request. Please try again.';
+
+  function expectRejected(label, contents) {
+    const event = contents === undefined
+      ? {}
+      : { postData: { contents: contents } };
+
+    const response = JSON.parse(doPost(event).getContent());
+
+    if (response.ok === false && response.error === genericError) {
+      console.log('PASS: ' + label);
+    } else {
+      throw new Error('FAIL: ' + label);
+    }
+  }
+
+  expectRejected('Missing request body', undefined);
+  expectRejected('Empty request body', '');
+  expectRejected('Malformed JSON', '{invalid json');
+  expectRejected('JSON null rejected', 'null');
+  expectRejected('JSON array rejected', '[]');
+  expectRejected('JSON string rejected', '"lookup"');
+  expectRejected('JSON number rejected', '123');
+  expectRejected('Oversized request rejected', ' '.repeat(50 * 1024 + 1));
+
+  console.log('PASS: All doPost request validation tests passed.');
 }
