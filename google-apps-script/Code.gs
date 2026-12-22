@@ -345,8 +345,25 @@ function throttle_(credentials) {
 
 
 function isRsvpOpen_() {
-  if (String(getSetting_('RSVP_ENABLED')).toUpperCase() === 'FALSE') return false;
-  const deadline = getSetting_('RSVP_DEADLINE') || '2027-09-01';
+  // Fail closed unless the setting is explicitly enabled.
+  const enabled = String(getSetting_('RSVP_ENABLED')).trim().toUpperCase();
+  if (enabled !== 'TRUE') return false;
+
+  // Accept only a real calendar date in YYYY-MM-DD format.
+  const deadline = String(getSetting_('RSVP_DEADLINE')).trim();
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(deadline)) return false;
+
+  const parts = deadline.split('-').map(Number);
+  const deadlineDate = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+
+  if (
+    deadlineDate.getUTCFullYear() !== parts[0] ||
+    deadlineDate.getUTCMonth() !== parts[1] - 1 ||
+    deadlineDate.getUTCDate() !== parts[2]
+  ) {
+    return false;
+  }
+
   const today = Utilities.formatDate(new Date(), 'Europe/London', 'yyyy-MM-dd');
   return today <= deadline;
 }
@@ -1265,4 +1282,54 @@ function testDeployedSubmit() {
   }
 
   console.log('PASS: Deployed RSVP submission successful.');
+}
+
+function testRsvpConfigurationValidation() {
+  const sheet = getSpreadsheet_().getSheetByName(SHEETS.settings);
+  const rows = getRows_(SHEETS.settings);
+  const enabledIndex = rows.findIndex(function (row) { return row.key === 'RSVP_ENABLED'; });
+  const deadlineIndex = rows.findIndex(function (row) { return row.key === 'RSVP_DEADLINE'; });
+
+  if (enabledIndex === -1 || deadlineIndex === -1) {
+    throw new Error('Required RSVP settings are missing from the test workbook.');
+  }
+
+  const enabledRow = enabledIndex + 2;
+  const deadlineRow = deadlineIndex + 2;
+  const originalEnabled = rows[enabledIndex].value;
+  const originalDeadline = rows[deadlineIndex].value;
+  const failures = [];
+
+  function expectClosed(label, enabled, deadline) {
+    sheet.getRange(enabledRow, 2).setValue(enabled);
+    sheet.getRange(deadlineRow, 2).setValue(deadline);
+    SpreadsheetApp.flush();
+
+    if (isRsvpOpen_() !== false) failures.push(label);
+    else console.log('PASS: ' + label);
+  }
+
+  try {
+    expectClosed('RSVP disabled', 'FALSE', '2027-09-01');
+    expectClosed('RSVP enabled setting must be explicit TRUE', 'YES', '2027-09-01');
+    expectClosed('Blank RSVP enabled setting fails closed', '', '2027-09-01');
+    expectClosed('Invalid calendar date fails closed', 'TRUE', '2027-02-30');
+    expectClosed('Incorrect date format fails closed', 'TRUE', '01/09/2027');
+    expectClosed('Blank deadline fails closed', 'TRUE', '');
+  } finally {
+    sheet.getRange(enabledRow, 2).setValue(originalEnabled);
+    sheet.getRange(deadlineRow, 2).setValue(originalDeadline);
+    SpreadsheetApp.flush();
+    console.log('Original RSVP settings restored.');
+  }
+
+  if (failures.length) {
+    throw new Error('RSVP configuration tests failed: ' + failures.join(', '));
+  }
+
+  if (!isRsvpOpen_()) {
+    throw new Error('RSVP configuration did not return to its original open state.');
+  }
+
+  console.log('PASS: RSVP configuration validation tests passed.');
 }
