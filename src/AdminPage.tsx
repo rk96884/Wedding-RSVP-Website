@@ -305,7 +305,6 @@ const loadHouseholds = async () => {
                               </div>
                               <div className="admin-editor-events"><strong>Invited events</strong>
                                 {activeEvents.map((event) => {
-                                  const eligible = event.eventId === 'reception' || true;
                                   return <label key={event.eventId}><input type="checkbox" checked={householdDraft.eventIds.includes(event.eventId)} onChange={(change) => setHouseholdDraft({ ...householdDraft, eventIds: change.target.checked ? [...householdDraft.eventIds, event.eventId] : householdDraft.eventIds.filter((id) => id !== event.eventId) })} /><span>{event.name}</span></label>;
                                 })}
                               </div>
