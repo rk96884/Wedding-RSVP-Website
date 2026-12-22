@@ -1,0 +1,97 @@
+import { useEffect, useState } from 'react';
+import { CalendarDays, ClipboardList, Users, UserRound, RefreshCw, ShieldCheck } from 'lucide-react';
+import './admin.css';
+
+type Overview = {
+  households: number;
+  brideHouseholds: number;
+  groomHouseholds: number;
+  guests: number;
+  activeEvents: number;
+  expectedResponses: number;
+  submittedResponses: number;
+  outstandingResponses: number;
+  rsvpEnabled: boolean;
+  deadline: string;
+};
+
+export default function AdminPage() {
+  const [overview, setOverview] = useState<Overview | null>(null);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
+
+  const loadOverview = async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const response = await fetch('/api/admin/overview', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}',
+        credentials: 'same-origin',
+      });
+      const result = await response.json() as { ok?: boolean; error?: string; overview?: Overview };
+      if (!response.ok || !result.ok || !result.overview) {
+        throw new Error(result.error || 'Unable to load the admin overview.');
+      }
+      setOverview(result.overview);
+    } catch (loadError) {
+      setError(loadError instanceof Error ? loadError.message : 'Unable to load the admin overview.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => { void loadOverview(); }, []);
+
+  const deadline = overview?.deadline
+    ? new Date(`${overview.deadline}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+    : 'Not configured';
+
+  return (
+    <main className="admin-shell">
+      <header className="admin-header">
+        <div>
+          <p className="admin-eyebrow">RIYA & GUVRAJ · OCTOBER 2027</p>
+          <h1>Wedding RSVP Admin</h1>
+          <p>Private host dashboard</p>
+        </div>
+        <div className="admin-secure"><ShieldCheck size={17} /> Secure access</div>
+      </header>
+
+      {loading && <div className="admin-message">Loading the wedding overview…</div>}
+      {error && <div className="admin-error" role="alert">{error}</div>}
+
+      {overview && <>
+        <section className="admin-stat-grid" aria-label="Wedding overview">
+          <article className="admin-stat"><Users /><strong>{overview.households}</strong><span>Households</span><small>{overview.brideHouseholds} bride · {overview.groomHouseholds} groom</small></article>
+          <article className="admin-stat"><UserRound /><strong>{overview.guests}</strong><span>Guests</span><small>Across both guest lists</small></article>
+          <article className="admin-stat"><CalendarDays /><strong>{overview.activeEvents}</strong><span>Active events</span><small>Configured in the workbook</small></article>
+          <article className="admin-stat"><ClipboardList /><strong>{overview.submittedResponses} / {overview.expectedResponses}</strong><span>Attendance responses</span><small>{overview.outstandingResponses} outstanding</small></article>
+        </section>
+
+        <section className="admin-panel">
+          <div>
+            <p className="admin-eyebrow">RSVP SETTINGS</p>
+            <h2>Response deadline</h2>
+            <p>{deadline}</p>
+          </div>
+          <span className={overview.rsvpEnabled ? 'admin-status is-open' : 'admin-status is-closed'}>
+            {overview.rsvpEnabled ? 'RSVPs enabled' : 'RSVPs disabled'}
+          </span>
+        </section>
+
+        <section className="admin-panel admin-coming">
+          <div>
+            <p className="admin-eyebrow">NEXT FEATURES</p>
+            <h2>Guest and response management</h2>
+            <p>Household search, guest list editing, event assignments, dietary reports and host corrections will be added in the next stages.</p>
+          </div>
+        </section>
+        <button className="admin-refresh" type="button" onClick={() => void loadOverview()} disabled={loading}>
+          <RefreshCw size={15} /> Refresh overview
+        </button>
+      </>}
+    </main>
+  );
+}
