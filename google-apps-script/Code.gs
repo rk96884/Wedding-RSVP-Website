@@ -132,6 +132,7 @@ function doPost(e) {
     }
 
     if (payload.action === 'adminOverview') return json_(adminOverview_(payload));
+    if (payload.action === 'adminHouseholds') return json_(adminHouseholds_(payload));
     if (payload.action === 'lookup') return json_(lookupHousehold_(payload));
     if (payload.action === 'submit') return json_(submitRsvp_(payload));
     return json_(genericError);
@@ -250,6 +251,48 @@ function adminOverview_(payload) {
       eventOverview: eventOverview
     }
   };
+}
+
+
+/**
+ * Returns household directory data for authenticated hosts only.
+ * Invitation hashes and codes are never returned.
+ */
+function adminHouseholds_(payload) {
+  const expectedSecret = PropertiesService.getScriptProperties().getProperty('ADMIN_API_SECRET') || '';
+  const suppliedSecret = String(payload.adminSecret || '');
+  if (!expectedSecret || !constantTimeEquals_(expectedSecret, suppliedSecret)) {
+    return { ok: false, error: 'Unauthorised' };
+  }
+
+  const households = getRows_(SHEETS.households).filter(function (row) { return isTrue_(row.active); });
+  const guests = getRows_(SHEETS.guests).filter(function (row) { return isTrue_(row.active); });
+  const events = getRows_(SHEETS.events).filter(function (row) { return isTrue_(row.active); });
+  const assignments = getRows_(SHEETS.householdEvents);
+
+  const result = households.map(function (household) {
+    const members = guests.filter(function (guest) {
+      return guest.householdId === household.householdId;
+    }).map(function (guest) {
+      return { guestId: guest.guestId, fullName: guest.fullName };
+    });
+
+    const invitedEvents = assignments.filter(function (assignment) {
+      return assignment.householdId === household.householdId;
+    }).map(function (assignment) {
+      const event = events.find(function (item) { return item.eventId === assignment.eventId; });
+      return event ? { eventId: event.eventId, name: event.name, date: event.date || '' } : null;
+    }).filter(function (event) { return event !== null; });
+
+    return {
+      householdId: household.householdId,
+      guestListSide: household.guestListSide,
+      members: members,
+      invitedEvents: invitedEvents
+    };
+  });
+
+  return { ok: true, households: result };
 }
 
 function constantTimeEquals_(left, right) {
