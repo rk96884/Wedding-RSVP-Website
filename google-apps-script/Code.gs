@@ -1296,13 +1296,16 @@ function testRsvpConfigurationValidation() {
 
   const enabledRow = enabledIndex + 2;
   const deadlineRow = deadlineIndex + 2;
+  const deadlineCell = sheet.getRange(deadlineRow, 2);
   const originalEnabled = rows[enabledIndex].value;
   const originalDeadline = rows[deadlineIndex].value;
+  const originalDeadlineFormat = deadlineCell.getNumberFormat();
   const failures = [];
 
-  function expectClosed(label, enabled, deadline) {
+  function expectClosed(label, enabled, deadline, storeAsText) {
     sheet.getRange(enabledRow, 2).setValue(enabled);
-    sheet.getRange(deadlineRow, 2).setValue(deadline);
+    if (storeAsText) deadlineCell.setNumberFormat('@');
+    deadlineCell.setValue(deadline);
     SpreadsheetApp.flush();
 
     if (isRsvpOpen_() !== false) failures.push(label);
@@ -1313,12 +1316,13 @@ function testRsvpConfigurationValidation() {
     expectClosed('RSVP disabled', 'FALSE', '2027-09-01');
     expectClosed('RSVP enabled setting must be explicit TRUE', 'YES', '2027-09-01');
     expectClosed('Blank RSVP enabled setting fails closed', '', '2027-09-01');
-    expectClosed('Invalid calendar date fails closed', 'TRUE', '2027-02-30');
-    expectClosed('Incorrect date format fails closed', 'TRUE', '01/09/2027');
-    expectClosed('Blank deadline fails closed', 'TRUE', '');
+    expectClosed('Invalid calendar date fails closed', 'TRUE', '2027-02-30', true);
+    expectClosed('Incorrect date format fails closed', 'TRUE', '01/09/2027', true);
+    expectClosed('Blank deadline fails closed', 'TRUE', '', true);
   } finally {
     sheet.getRange(enabledRow, 2).setValue(originalEnabled);
-    sheet.getRange(deadlineRow, 2).setValue(originalDeadline);
+    deadlineCell.setNumberFormat(originalDeadlineFormat);
+    deadlineCell.setValue(originalDeadline);
     SpreadsheetApp.flush();
     console.log('Original RSVP settings restored.');
   }
