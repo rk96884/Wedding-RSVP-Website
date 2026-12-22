@@ -52,7 +52,11 @@ function App() {
   const navigate = (next: Page) => {
     setPage(next); setMenuOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' });
   };
-  const visibleEvents = verifiedHousehold ? verifiedHousehold.events.map(toWeddingEvent) : [];
+  const visibleEvents = verifiedHousehold
+    ? verifiedHousehold.events
+        .map(toWeddingEvent)
+        .sort((a, b) => Number(a.id === 'reception') - Number(b.id === 'reception'))
+    : [];
   const activeEvent = visibleEvents.find((event) => event.id === page);
   return (
     <div className="site-shell">
