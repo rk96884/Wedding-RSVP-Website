@@ -1,18 +1,13 @@
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 
 interface Env {
-  RSVP_API_URL: string;
-  RSVP_ADMIN_API_SECRET: string;
-  CF_ACCESS_TEAM_DOMAIN: string;
-  CF_ACCESS_AUD: string;
-  ADMIN_EMAILS?: string;
-  LOCAL_ADMIN_MOCK_MODE?: string;
   RSVP_API_URL?: string;
   RSVP_ADMIN_API_SECRET?: string;
   CF_ACCESS_TEAM_DOMAIN?: string;
   CF_ACCESS_AUD?: string;
+  ADMIN_EMAILS?: string;
+  LOCAL_ADMIN_MOCK_MODE?: string;
 }
-
 interface Overview {
   households: number;
   brideHouseholds: number;
