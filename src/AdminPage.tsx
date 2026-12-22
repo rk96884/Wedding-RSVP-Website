@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CalendarDays, ClipboardList, Users, UserRound, RefreshCw, ShieldCheck, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { CalendarDays, ClipboardList, Users, UserRound, RefreshCw, ShieldCheck, ChevronDown, ChevronLeft, ChevronRight, Pencil, Plus, Trash2, Save, X } from 'lucide-react';
 import './admin.css';
 
 type Household = {
@@ -8,6 +8,8 @@ type Household = {
   members: Array<{ guestId: string; fullName: string }>;
   invitedEvents: Array<{ eventId: string; name: string; date: string }>;
 };
+type AdminEvent = { eventId: string; name: string; date: string };
+type HouseholdDraft = { householdId: string; guestListSide: 'bride' | 'groom'; members: Array<{ guestId: string; fullName: string }>; eventIds: string[] };
 
 type Overview = {
   households: number;
@@ -29,6 +31,12 @@ export default function AdminPage() {
   const [loading, setLoading] = useState(true);
   const [isMockData, setIsMockData] = useState(false);
   const [households, setHouseholds] = useState<Household[]>([]);
+  const [activeEvents, setActiveEvents] = useState<AdminEvent[]>([]);
+  const [editingHouseholdId, setEditingHouseholdId] = useState<string | null>(null);
+  const [householdDraft, setHouseholdDraft] = useState<HouseholdDraft | null>(null);
+  const [savingHousehold, setSavingHousehold] = useState(false);
+  const [householdSaveError, setHouseholdSaveError] = useState('');
+  const [householdSaveMessage, setHouseholdSaveMessage] = useState('');
   const [householdsLoading, setHouseholdsLoading] = useState(true);
   const [householdsError, setHouseholdsError] = useState('');
   const [householdSearch, setHouseholdSearch] = useState('');
@@ -69,11 +77,12 @@ const loadHouseholds = async () => {
         credentials: 'same-origin',
         headers: { Accept: 'application/json' },
       });
-      const result = await response.json() as { ok?: boolean; error?: string; households?: Household[]; mock?: boolean };
+      const result = await response.json() as { ok?: boolean; error?: string; households?: Household[]; activeEvents?: AdminEvent[]; mock?: boolean };
       if (!response.ok || !result.ok || !Array.isArray(result.households)) {
         throw new Error(result.error || 'Unable to load households.');
       }
       setHouseholds(result.households);
+      setActiveEvents(Array.isArray(result.activeEvents) ? result.activeEvents : []);
       if (result.mock) setIsMockData(true);
     } catch (loadError) {
       setHouseholdsError(loadError instanceof Error ? loadError.message : 'Unable to load households.');
@@ -83,6 +92,46 @@ const loadHouseholds = async () => {
   };
 
   useEffect(() => { void loadOverview(); void loadHouseholds(); }, []);
+
+  const startHouseholdEdit = (household: Household) => {
+    setHouseholdSaveError('');
+    setHouseholdSaveMessage('');
+    setEditingHouseholdId(household.householdId);
+    setHouseholdDraft({ householdId: household.householdId, guestListSide: household.guestListSide, members: household.members.map((member) => ({ ...member })), eventIds: household.invitedEvents.map((event) => event.eventId) });
+  };
+
+  const saveHousehold = async () => {
+    if (!householdDraft) return;
+    setSavingHousehold(true);
+    setHouseholdSaveError('');
+    setHouseholdSaveMessage('');
+    try {
+      if (isMockData) {
+        const updated: Household = {
+          householdId: householdDraft.householdId,
+          guestListSide: householdDraft.guestListSide,
+          members: householdDraft.members.map((member, index) => ({ guestId: member.guestId || 'LOCAL-NEW-' + Date.now() + '-' + index, fullName: member.fullName.trim() })),
+          invitedEvents: activeEvents.filter((event) => householdDraft.eventIds.includes(event.eventId)),
+        };
+        setHouseholds((current) => current.map((item) => item.householdId === updated.householdId ? updated : item));
+      } else {
+        const response = await fetch('/api/admin/household', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(householdDraft) });
+        const result = await response.json() as { ok?: boolean; error?: string; households?: Household[] };
+        if (!response.ok || !result.ok) throw new Error(result.error || 'Unable to save household changes.');
+        if (Array.isArray(result.households)) setHouseholds(result.households);
+        else await loadHouseholds();
+      }
+      setHouseholdSaveMessage(isMockData ? 'Local preview only — changes have not been saved to Google Sheets.' : 'Household changes saved.');
+      setEditingHouseholdId(null);
+      setHouseholdDraft(null);
+      setExpandedHousehold(householdDraft.householdId);
+    } catch (saveError) {
+      setHouseholdSaveError(saveError instanceof Error ? saveError.message : 'Unable to save household changes.');
+    } finally {
+      setSavingHousehold(false);
+    }
+  };
+
 
   const formatDate = (value: string) => value
     ? new Date(`${value}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
@@ -235,7 +284,35 @@ const loadHouseholds = async () => {
                               {household.invitedEvents.map((event) => <span key={event.eventId}>{event.name}</span>)}
                               {household.invitedEvents.length === 0 && <span>No event invitations assigned</span>}
                             </div>
+
                           </div>
+                          {editingHouseholdId === household.householdId && householdDraft ? (
+                            <div className="admin-household-editor">
+                              <h4>Edit household</h4>
+                              <label>Guest list
+                                <select value={householdDraft.guestListSide} onChange={(event) => setHouseholdDraft({ ...householdDraft, guestListSide: event.target.value as 'bride' | 'groom' })}>
+                                  <option value="bride">Riya's guest list</option><option value="groom">Guvraj's guest list</option>
+                                </select>
+                              </label>
+                              <div className="admin-editor-members"><strong>Household members</strong>
+                                {householdDraft.members.map((member, index) => (
+                                  <div className="admin-editor-member" key={member.guestId || 'new-' + index}>
+                                    <input aria-label="Guest name" value={member.fullName} maxLength={120} onChange={(event) => setHouseholdDraft({ ...householdDraft, members: householdDraft.members.map((item, i) => i === index ? { ...item, fullName: event.target.value } : item) })} />
+                                    <button type="button" aria-label="Remove guest" disabled={householdDraft.members.length <= 1} onClick={() => setHouseholdDraft({ ...householdDraft, members: householdDraft.members.filter((_, i) => i !== index) })}><Trash2 size={15} /></button>
+                                  </div>
+                                ))}
+                                <button className="admin-editor-add" type="button" onClick={() => setHouseholdDraft({ ...householdDraft, members: [...householdDraft.members, { guestId: '', fullName: '' }] })}><Plus size={15} /> Add guest</button>
+                              </div>
+                              <div className="admin-editor-events"><strong>Invited events</strong>
+                                {activeEvents.map((event) => <label key={event.eventId}><input type="checkbox" checked={householdDraft.eventIds.includes(event.eventId)} onChange={(change) => setHouseholdDraft({ ...householdDraft, eventIds: change.target.checked ? [...householdDraft.eventIds, event.eventId] : householdDraft.eventIds.filter((id) => id !== event.eventId) })} /><span>{event.name}</span></label>)}
+                              </div>
+                              {householdSaveError && <p className="admin-error" role="alert">{householdSaveError}</p>}
+                              <div className="admin-editor-actions">
+                                <button type="button" onClick={() => { setEditingHouseholdId(null); setHouseholdDraft(null); }} disabled={savingHousehold}><X size={15} /> Cancel</button>
+                                <button type="button" onClick={() => void saveHousehold()} disabled={savingHousehold || householdDraft.members.some((member) => member.fullName.trim().length < 2)}><Save size={15} /> {savingHousehold ? 'Saving…' : 'Save changes'}</button>
+                              </div>
+                            </div>
+                          ) : <button className="admin-edit-household" type="button" onClick={() => startHouseholdEdit(household)}><Pencil size={14} /> Edit household</button>}
                         </div>}
                       </article>
                     );
@@ -253,6 +330,7 @@ const loadHouseholds = async () => {
               </>}
             </>;
           })()}
+          {householdSaveMessage && <p className="admin-message" role="status">{householdSaveMessage}</p>}
           <button className="admin-refresh admin-household-refresh" type="button" onClick={() => { setHouseholdPage(1); void loadHouseholds(); }} disabled={householdsLoading}>
             <RefreshCw size={15} /> Refresh households
           </button>
