@@ -37,8 +37,8 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
       ];
       const activeEvents = [
         { eventId: 'jaggo', name: "Riya's Jaggo", date: '2027-10-16', hostSide: 'bride' },
-        { eventId: 'anand-karaj', name: 'Anand Karaj', date: '2027-10-22' },
-        { eventId: 'reception', name: 'Wedding Reception', date: '2027-10-23' },
+        { eventId: 'anand-karaj', name: 'Anand Karaj', date: '2027-10-22', hostSide: 'both' },
+        { eventId: 'reception', name: 'Wedding Reception', date: '2027-10-23', hostSide: 'both' },
         { eventId: 'guvraj-mehndi', name: "Guvraj's Mehndi", date: '2027-10-20', hostSide: 'groom' },
         { eventId: 'guvraj-sangeet', name: "Guvraj's Sangeet", date: '2027-10-21', hostSide: 'groom' },
       ];
