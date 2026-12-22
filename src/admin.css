@@ -77,3 +77,24 @@
 .admin-household-refresh{margin-top:18px}
 @media(max-width:760px){.admin-household-list{grid-template-columns:1fr}.admin-household-tools{grid-template-columns:1fr 1fr}.admin-search-label{grid-column:1/-1}}
 @media(max-width:420px){.admin-household-tools{grid-template-columns:1fr}.admin-search-label{grid-column:auto}.admin-household-card{padding:16px}}
+
+/* Compact, paginated household directory */
+.admin-household-list{display:flex;flex-direction:column;gap:8px}
+.admin-household-row{background:#fffdf9;border:1px solid #e6dfd3}
+.admin-household-toggle{display:flex;align-items:center;width:100%;gap:18px;padding:15px 18px;border:0;background:transparent;color:#51483b;text-align:left;cursor:pointer}
+.admin-household-toggle:hover{background:#faf7f1}
+.admin-household-toggle:focus-visible{outline:2px solid #ad9364;outline-offset:-3px}
+.admin-household-main{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.admin-household-main>strong{font-family:Georgia,serif;font-size:19px;font-weight:400}
+.admin-household-main>small{font-size:11px;color:#918779}
+.admin-household-summary{font-size:12px;color:#81786d;white-space:nowrap}
+.admin-household-toggle>svg{color:#9a835d;flex-shrink:0;transition:transform .2s ease}
+.admin-household-toggle>svg.is-rotated{transform:rotate(180deg)}
+.admin-household-expanded{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:0 18px 18px 18px;border-top:1px solid #eee8dd}
+.admin-household-expanded .admin-household-detail{padding-top:15px}
+.admin-pagination{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:16px;padding:13px 0;border-top:1px solid #ded4c2;color:#81786d;font-size:12px}
+.admin-pagination>div{display:flex;align-items:center;gap:12px}
+.admin-pagination strong{font-weight:500;color:#655b4d;white-space:nowrap}
+.admin-pagination button{display:inline-flex;align-items:center;gap:4px;padding:8px 10px;border:1px solid #ded4c2;background:#fffdf9;color:#655b4d;font:inherit;cursor:pointer}
+.admin-pagination button:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:600px){.admin-household-toggle{gap:10px;padding:13px}.admin-household-summary{font-size:11px}.admin-household-expanded{grid-template-columns:1fr;gap:0;padding:0 13px 13px}.admin-pagination{align-items:flex-start;flex-direction:column}.admin-pagination>div{width:100%;justify-content:space-between}}
