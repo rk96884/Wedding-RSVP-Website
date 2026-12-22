@@ -1,13 +1,14 @@
 # Google Sheets RSVP backend (test phase)
 
-This folder contains the Google Apps Script API for the wedding RSVP website.
+This folder contains the Google Apps Script API used by the React wedding RSVP website.
 
 ## Important
 
 - Use a **separate, private test spreadsheet** while working with fictional data.
-- Do not add real guest details, household codes, allergy information, spreadsheet IDs or deployment URLs to GitHub.
-- The website must call the Apps Script web app; it must never connect directly to the spreadsheet.
-- The current React app is still using its local demo data. Frontend integration is the next stage.
+- Do not add real guest details, household codes, allergy information, spreadsheet IDs, session tokens or deployment URLs to GitHub.
+- The website calls the Apps Script web app. It must never connect directly to the spreadsheet.
+- The current React frontend is integrated with this API. Keep using fictional test records until the final guest list and household groupings are approved.
+- The Apps Script project should be bound to the private test spreadsheet and deployed to execute as the deploying account.
 
 ## 1. Create the test spreadsheet
 
@@ -18,14 +19,15 @@ This folder contains the Google Apps Script API for the wedding RSVP website.
 5. In **Project Settings**, enable showing the `appsscript.json` manifest and replace it with the manifest in this folder if required.
 6. Save the project.
 
+The manifest uses the `Europe/London` time zone, the V8 runtime, and an anonymous web-app endpoint. The script runs as the deploying account; the spreadsheet itself should remain private.
+
 ## 2. Initialise the workbook
 
-In the Apps Script editor, select and run `setupWorkbook`.
-Approve the Google Sheets permissions. This creates the following tabs:
+In the Apps Script editor, select and run `setupWorkbook`. Approve the Google Sheets permissions. This creates the following tabs and stores the spreadsheet ID in the script's private Script Properties:
 
 | Tab | Purpose |
 | --- | --- |
-| Households | Household side (bride/groom), code hash, registering guest and active status |
+| Households | Household side (bride/groom), invitation-code hash, registering guest and active status |
 | Guests | Household members and their names |
 | Events | Configurable event catalogue, date, host side (bride/groom/both) and details |
 | HouseholdEvents | Explicit event invitations for each household |
@@ -46,38 +48,72 @@ Then select and run `seedDemoData`. It refuses to seed if the main data tabs alr
 
 These predictable codes are for the isolated test spreadsheet only. Real invitation codes must be randomly generated once the final household list is approved.
 
-## 3. Deploy the API
+## 3. Configure and deploy the API
 
 1. In Apps Script, choose **Deploy → New deployment**.
 2. Select **Web app**.
-3. Set **Execute as** to your account.
+3. Set **Execute as** to the deploying account.
 4. Set access to **Anyone** so invited guests can use the public website without signing into Google.
-5. Deploy and copy the Web app URL. Keep it private until the website integration is ready.
-6. Do not put the spreadsheet ID or any Google credentials in the frontend.
+5. Deploy and copy the Web app URL.
+6. Add the URL to the local frontend environment file as `VITE_RSVP_API_URL`. Do not commit `.env.local` or the deployment URL to GitHub.
+7. Keep the spreadsheet private. Do not put its ID or Google credentials in the frontend.
 
-The API supports:
+For later Apps Script changes, use **Deploy → Manage deployments → Edit → New version → Deploy** so the existing web-app deployment serves the updated code. The frontend's API URL normally remains unchanged when updating that deployment.
+
+### API actions
+
 - `GET`: health check only.
-- `POST action=lookup`: verifies a household and returns only its members, invited event IDs and saved responses.
-- `POST action=submit`: validates and saves the complete household attendance and dietary response.
+- `POST action=lookup`: verifies the supplied household member name and invitation code. On success, returns a short-lived session token, that household's active members, explicitly invited active events, and saved attendance/dietary responses.
+- `POST action=submit`: accepts the session token and the complete attendance and dietary response for the household. The server validates the session, household membership, event eligibility, required answers and dietary entries before saving.
 
-Send POST requests with `Content-Type: text/plain;charset=utf-8` and a JSON body. This avoids a browser CORS preflight. The frontend integration will be implemented and tested separately.
+Send POST requests with `Content-Type: text/plain;charset=utf-8` and a JSON body. This avoids a browser CORS preflight. The frontend has been tested in the browser against the deployed test API for household lookup, saved-response display and RSVP submission.
 
-## 4. RSVP deadline
+### Local frontend configuration
+
+Create a local `.env.local` file in the repository root:
+
+```env
+VITE_RSVP_API_URL=https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec
+```
+
+Replace the placeholder with the deployed Web app URL. Do not commit this file. Restart the Vite development server after changing environment variables.
+
+The Apps Script test helpers `testDeployedApi` and `testDeployedSubmit` read the deployment URL from the Script Property `WEB_APP_URL`. Set that property privately in **Apps Script → Project Settings → Script Properties** before running those helpers. Do not hard-code the URL in `Code.gs`.
+
+## 4. RSVP deadline and closure
 
 The Events tab contains fictional event records, including a shared Reception (host side `both`) and two placeholder Guvraj-only events. The HouseholdEvents tab assigns each household its own explicit invitations. A household belongs to one guest-list side only (`bride` or `groom`), while shared events such as the main Reception can be assigned to households on either side.
 
 The Settings tab starts with:
+
 - `RSVP_DEADLINE`: `2027-09-01` (provisional).
 - `RSVP_ENABLED`: `TRUE`.
 
-The server checks both values on every submission. Setting RSVP_ENABLED to FALSE closes online submissions without affecting household lookup.
+The server checks both settings on lookup and submission. Setting `RSVP_ENABLED` to `FALSE`, or passing the deadline in the Europe/London time zone, closes online RSVP access: guests cannot start a new lookup or submit an existing session. Hosts can still make manual corrections in the private spreadsheet.
 
-## 5. Security notes and remaining hardening
+## 5. Current security controls
 
-- Household codes are stored as SHA-256 hashes, not plaintext.
-- Lookup errors are generic and the API applies a basic per-credential attempt throttle.
-- Household membership, event eligibility, required attendance answers and deadline are validated server-side.
-- The script does not return the guest list or spreadsheet contents.
-- The code is a shared invitation credential, not strong identity proof.
-- Apps Script is a lightweight backend; before launch we should test concurrent submissions, abuse limits, deployment permissions and the actual browser CORS behaviour.
-- Admin corrections should be made by authorised hosts in the private spreadsheet for this first release. A separate authenticated admin interface can follow.
+- Household invitation codes are stored as SHA-256 hashes, not plaintext.
+- Successful lookup creates a random bearer session token. The server stores only a hash-keyed session record in Script Cache; sessions expire after 30 minutes. Cache eviction may end a session earlier.
+- Submission requires the session token; the original name and invitation code are not accepted as a substitute for a session.
+- Lookup and submission attempts are rate-limited with Script Cache counters and Script Lock coordination (up to eight attempts per key in a 15-minute window). Cache-based throttling is a basic abuse control, not a guaranteed durable rate limiter.
+- Lookup failures are generic.
+- Household membership, active status, event eligibility, duplicate and missing attendance entries, dietary entries and deadline are validated server-side.
+- Writes are protected by a script lock and response upserts are keyed by household as well as guest/event.
+- The API returns only the authenticated household's information, not the guest list or spreadsheet contents.
+- A household code is a shared invitation credential, not strong identity proof. Anyone who knows both the code and a household member's name may be able to access that household's RSVP.
+
+## 6. Test and launch safeguards
+
+The backend and deployed test API have been exercised for health check, household lookup, session creation, authenticated submission, invalid credentials, invalid/expired sessions, unauthorised events, incomplete attendance and dietary submissions, rate limiting, and RSVP closure. The React frontend has also been tested against the deployed test API.
+
+Before launch:
+
+- Replace all fictional data with the approved guest list in the private production workbook.
+- Generate unique, unpredictable household invitation codes; never reuse the demo codes.
+- Confirm event names, dates, host sides and each household's event assignments.
+- Confirm the final RSVP deadline and test closure in a controlled environment.
+- Review deployment access, script ownership and the production spreadsheet's sharing permissions.
+- Re-run the end-to-end tests against the production deployment using controlled test records.
+
+For the first release, authorised hosts can make manual corrections directly in the private spreadsheet. A separate authenticated admin interface can be considered later.
