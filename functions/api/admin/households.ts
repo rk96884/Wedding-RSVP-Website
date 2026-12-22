@@ -32,15 +32,15 @@ export async function onRequestGet({ request, env }: { request: Request; env: En
     if (env.LOCAL_ADMIN_MOCK_MODE === 'true' && (hostname === 'localhost' || hostname === '127.0.0.1')) {
       const households: Household[] = [
         { householdId: 'HH-DEMO-001', guestListSide: 'bride', members: [{ guestId: 'G-DEMO-001', fullName: 'Amelia Shah' }, { guestId: 'G-DEMO-002', fullName: 'Dev Shah' }, { guestId: 'G-DEMO-003', fullName: 'Mira Shah' }], invitedEvents: [{ eventId: 'jaggo', name: "Riya's Jaggo", date: '2027-10-16', hostSide: 'bride' }, { eventId: 'anand-karaj', name: 'Anand Karaj', date: '2027-10-22', hostSide: 'both' }, { eventId: 'reception', name: 'Wedding Reception', date: '2027-10-23', hostSide: 'both' }] },
-        { householdId: 'HH-DEMO-002', guestListSide: 'groom', members: [{ guestId: 'G-DEMO-004', fullName: 'Oliver Patel' }, { guestId: 'G-DEMO-005', fullName: 'Sofia Patel' }], invitedEvents: [{ eventId: 'guvraj-mehndi', name: "Guvraj's Mehndi", date: '2027-10-20', hostSide: 'groom' }, { eventId: 'guvraj-sangeet', name: "Guvraj's Sangeet", date: '2027-10-21', hostSide: 'groom' }, { eventId: 'reception', name: 'Wedding Reception', date: '2027-10-23' }] },
-        { householdId: 'HH-DEMO-003', guestListSide: 'bride', members: [{ guestId: 'G-DEMO-006', fullName: 'Priya Singh' }, { guestId: 'G-DEMO-007', fullName: 'Arjun Singh' }], invitedEvents: [{ eventId: 'anand-karaj', name: 'Anand Karaj', date: '2027-10-22' }] },
+        { householdId: 'HH-DEMO-002', guestListSide: 'groom', members: [{ guestId: 'G-DEMO-004', fullName: 'Oliver Patel' }, { guestId: 'G-DEMO-005', fullName: 'Sofia Patel' }], invitedEvents: [{ eventId: 'guvraj-mehndi', name: "Guvraj's Mehndi", date: '2027-10-20', hostSide: 'groom' }, { eventId: 'guvraj-sangeet', name: "Guvraj's Sangeet", date: '2027-10-21', hostSide: 'groom' }, { eventId: 'reception', name: 'Wedding Reception', date: '2027-10-23', hostSide: 'both' }] },
+        { householdId: 'HH-DEMO-003', guestListSide: 'bride', members: [{ guestId: 'G-DEMO-006', fullName: 'Priya Singh' }, { guestId: 'G-DEMO-007', fullName: 'Arjun Singh' }], invitedEvents: [{ eventId: 'anand-karaj', name: 'Anand Karaj', date: '2027-10-22', hostSide: 'both' }] },
       ];
       const activeEvents = [
-        { eventId: 'jaggo', name: "Riya's Jaggo", date: '2027-10-16' },
+        { eventId: 'jaggo', name: "Riya's Jaggo", date: '2027-10-16', hostSide: 'bride' },
         { eventId: 'anand-karaj', name: 'Anand Karaj', date: '2027-10-22' },
         { eventId: 'reception', name: 'Wedding Reception', date: '2027-10-23' },
-        { eventId: 'guvraj-mehndi', name: "Guvraj's Mehndi", date: '2027-10-20' },
-        { eventId: 'guvraj-sangeet', name: "Guvraj's Sangeet", date: '2027-10-21' },
+        { eventId: 'guvraj-mehndi', name: "Guvraj's Mehndi", date: '2027-10-20', hostSide: 'groom' },
+        { eventId: 'guvraj-sangeet', name: "Guvraj's Sangeet", date: '2027-10-21', hostSide: 'groom' },
       ];
       return json({ ok: true, mock: true, households, activeEvents });
     }
