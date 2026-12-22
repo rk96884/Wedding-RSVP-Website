@@ -354,7 +354,7 @@ const loadHouseholds = async () => {
           <div>
             <p className="admin-eyebrow">NEXT FEATURES</p>
             <h2>Guest and response management</h2>
-            <p>Household search, guest list editing, event assignments, dietary reports and host corrections will be added in the next stages.</p>
+            <p>Guest response review, dietary reports and direct RSVP corrections will be added in the next stages.</p>
           </div>
         </section>
         <button className="admin-refresh" type="button" onClick={() => void loadOverview()} disabled={loading}>
