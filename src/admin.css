@@ -53,3 +53,27 @@
 .admin-event h4{font-family:Georgia,serif;font-size:20px;font-weight:400;margin:0 0 7px}
 .admin-empty-events{padding:18px;color:#81786d;background:#fffdf9;border:1px solid #e6dfd3;font-size:13px}
 @media(max-width:760px){.admin-side-columns{grid-template-columns:1fr}}
+
+.admin-households{margin:34px 0}
+.admin-household-tools{display:grid;grid-template-columns:minmax(220px,1fr) minmax(180px,240px) auto;align-items:end;gap:14px;margin:20px 0}
+.admin-search-label,.admin-filter-label{display:flex;flex-direction:column;gap:7px;font-size:12px;color:#766d60}
+.admin-search-label input,.admin-filter-label select{width:100%;min-height:43px;padding:10px 12px;border:1px solid #ded4c2;background:#fffdf9;color:#51483b;font:inherit;font-size:14px;border-radius:0}
+.admin-search-label input:focus,.admin-filter-label select:focus{outline:2px solid #ad9364;outline-offset:2px}
+.admin-household-count{font-size:12px;color:#81786d;padding:0 0 12px;white-space:nowrap}
+.admin-household-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.admin-household-card{background:#fffdf9;border:1px solid #e6dfd3;padding:20px;min-width:0}
+.admin-household-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding-bottom:15px;border-bottom:1px solid #eee8dd}
+.admin-household-heading h3{font-family:Georgia,serif;font-size:22px;font-weight:400;margin:8px 0 4px}
+.admin-household-heading small{font-size:11px;color:#918779}
+.admin-household-heading>strong{font-size:12px;color:#81786d;white-space:nowrap}
+.admin-household-side{display:inline-block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#927b55}
+.admin-household-side.is-groom{color:#766b5b}
+.admin-household-detail{margin-top:15px}
+.admin-household-detail h4{font-size:12px;font-weight:600;margin:0 0 9px;color:#655b4d}
+.admin-household-detail ul{display:flex;flex-wrap:wrap;gap:7px 18px;list-style:none;margin:0;padding:0}
+.admin-household-detail li{font-size:13px;color:#81786d}
+.admin-invited-events{display:flex;flex-wrap:wrap;gap:7px}
+.admin-invited-events span{padding:6px 9px;background:#f3eee5;border:1px solid #e8dfd0;font-size:11px;color:#6e6251}
+.admin-household-refresh{margin-top:18px}
+@media(max-width:760px){.admin-household-list{grid-template-columns:1fr}.admin-household-tools{grid-template-columns:1fr 1fr}.admin-search-label{grid-column:1/-1}}
+@media(max-width:420px){.admin-household-tools{grid-template-columns:1fr}.admin-search-label{grid-column:auto}.admin-household-card{padding:16px}}
