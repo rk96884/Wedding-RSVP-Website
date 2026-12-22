@@ -13,7 +13,7 @@ type Overview = {
   outstandingResponses: number;
   rsvpEnabled: boolean;
   deadline: string;
-  eventOverview: Array<{ eventId: string; name: string; date: string; hostSide: string; invitedHouseholds: number; invitedGuests: number; submittedResponses: number; outstandingResponses: number; attending: number; notAttending: number }>;
+  eventOverview: Array<{ eventId: string; guestListSide: 'bride' | 'groom'; name: string; date: string; invitedHouseholds: number; invitedGuests: number; submittedResponses: number; outstandingResponses: number; attending: number; notAttending: number }>;
 };
 
 export default function AdminPage() {
@@ -86,38 +86,49 @@ export default function AdminPage() {
               <p>Attendance responses across each invited guest list.</p>
             </div>
           </div>
-          <div className="admin-event-list">
-            {overview.eventOverview.map((event) => {
-              const progress = event.invitedGuests > 0
-                ? Math.round((event.submittedResponses / event.invitedGuests) * 100)
-                : 0;
-              const hostLabel = event.hostSide === 'both'
-                ? 'Both sides'
-                : event.hostSide === 'bride' ? "Riya's guests" : "Guvraj's guests";
-              return (
-                <article className="admin-event" key={event.eventId}>
-                  <div className="admin-event-top">
-                    <div>
-                      <h3>{event.name}</h3>
-                      <p>{formatDate(event.date)} · {hostLabel}</p>
-                    </div>
-                    <strong>{event.submittedResponses} / {event.invitedGuests}</strong>
-                  </div>
-                  <div className="admin-progress-track" role="progressbar" aria-label={`Response progress for ${event.name}`} aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
-                    <span style={{ width: `${progress}%` }} />
-                  </div>
-                  <div className="admin-event-meta">
-                    <span>{progress}% responded</span>
-                    <span>{event.outstandingResponses} outstanding</span>
-                  </div>
-                  <div className="admin-event-breakdown">
-                    <span><strong>{event.attending}</strong> attending</span>
-                    <span><strong>{event.notAttending}</strong> unable to attend</span>
-                    <span><strong>{event.invitedHouseholds}</strong> households invited</span>
-                  </div>
-                </article>
-              );
-            })}
+          <div className="admin-side-columns">
+            {([
+              { side: 'bride' as const, title: "Riya's guest list", subtitle: 'Bride', events: overview.eventOverview.filter((event) => event.guestListSide === 'bride') },
+              { side: 'groom' as const, title: "Guvraj's guest list", subtitle: 'Groom', events: overview.eventOverview.filter((event) => event.guestListSide === 'groom') },
+            ]).map((group) => (
+              <div className={`admin-side-column admin-side-${group.side}`} key={group.side}>
+                <div className="admin-side-heading">
+                  <h3>{group.title}</h3>
+                  <span>{group.subtitle}</span>
+                </div>
+                <div className="admin-event-list">
+                  {group.events.map((event) => {
+                    const progress = event.invitedGuests > 0
+                      ? Math.round((event.submittedResponses / event.invitedGuests) * 100)
+                      : 0;
+                    return (
+                      <article className="admin-event" key={`${event.eventId}-${event.guestListSide}`}>
+                        <div className="admin-event-top">
+                          <div>
+                            <h4>{event.name}</h4>
+                            <p>{formatDate(event.date)}</p>
+                          </div>
+                          <strong>{event.submittedResponses} / {event.invitedGuests}</strong>
+                        </div>
+                        <div className="admin-progress-track" role="progressbar" aria-label={`Response progress for ${event.name}, ${group.subtitle.toLowerCase()} guest list`} aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
+                          <span style={{ width: `${progress}%` }} />
+                        </div>
+                        <div className="admin-event-meta">
+                          <span>{progress}% responded</span>
+                          <span>{event.outstandingResponses} outstanding</span>
+                        </div>
+                        <div className="admin-event-breakdown">
+                          <span><strong>{event.attending}</strong> attending</span>
+                          <span><strong>{event.notAttending}</strong> unable to attend</span>
+                          <span><strong>{event.invitedHouseholds}</strong> households invited</span>
+                        </div>
+                      </article>
+                    );
+                  })}
+                  {group.events.length === 0 && <p className="admin-empty-events">No events assigned to this guest list yet.</p>}
+                </div>
+              </div>
+            ))}
           </div>
         </section>
 
