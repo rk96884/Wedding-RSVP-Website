@@ -128,6 +128,10 @@ function RsvpPage({ household, sessionToken, responses, setResponses, onHousehol
   const [submitted, setSubmitted] = useState(false);
   const [rsvpOpen, setRsvpOpen] = useState(true);
 
+  const orderedEvents = household
+    ? [...household.events].sort((a, b) => Number(a.eventId === 'reception') - Number(b.eventId === 'reception'))
+    : [];
+
   const lookup = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError('');
@@ -156,7 +160,7 @@ function RsvpPage({ household, sessionToken, responses, setResponses, onHousehol
     if (!household || !sessionToken || !rsvpOpen || submitting) return;
 
     const incomplete = household.members.some((guest) =>
-      household.events.some((invitedEvent) => !responses[`${guest.id}:${invitedEvent.eventId}`]?.attendance),
+      orderedEvents.some((invitedEvent) => !responses[`${guest.id}:${invitedEvent.eventId}`]?.attendance),
     );
     if (incomplete) {
       setError('Please select Yes or No for every event shown for each household member.');
@@ -167,7 +171,7 @@ function RsvpPage({ household, sessionToken, responses, setResponses, onHousehol
     setSubmitting(true);
     try {
       const attendance = household.members.flatMap((guest) =>
-        household.events.map((invitedEvent) => ({
+        orderedEvents.map((invitedEvent) => ({
           guestId: guest.id,
           eventId: invitedEvent.eventId,
           attendance: responses[`${guest.id}:${invitedEvent.eventId}`].attendance as 'yes' | 'no',
@@ -209,7 +213,7 @@ function RsvpPage({ household, sessionToken, responses, setResponses, onHousehol
         </div> : <form className="responses-form" onSubmit={submit}>
           {household.members.map((guest) => <article className="guest-response-card" key={guest.id}>
             <h3>{guest.name}</h3>
-            {household.events.map((invitedEvent) => {
+            {orderedEvents.map((invitedEvent) => {
               const key = `${guest.id}:${invitedEvent.eventId}`;
               const response = responses[key] ?? { attendance: '', allergies: '' };
               const localEvent = events.find((item) => item.id === invitedEvent.eventId);
