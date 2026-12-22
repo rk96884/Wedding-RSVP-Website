@@ -133,6 +133,7 @@ function doPost(e) {
 
     if (payload.action === 'adminOverview') return json_(adminOverview_(payload));
     if (payload.action === 'adminHouseholds') return json_(adminHouseholds_(payload));
+    if (payload.action === 'adminUpdateHousehold') return json_(adminUpdateHousehold_(payload));
     if (payload.action === 'lookup') return json_(lookupHousehold_(payload));
     if (payload.action === 'submit') return json_(submitRsvp_(payload));
     return json_(genericError);
@@ -293,6 +294,168 @@ function adminHouseholds_(payload) {
   });
 
   return { ok: true, households: result };
+}
+
+
+/**
+ * Updates a household through the authenticated admin Pages Function.
+ * Invitation hashes are never read or returned by this operation.
+ * Removed guests are deactivated (not deleted) to preserve response history.
+ */
+function adminUpdateHousehold_(payload) {
+  const expectedSecret = PropertiesService.getScriptProperties().getProperty('ADMIN_API_SECRET') || '';
+  const suppliedSecret = String(payload.adminSecret || '');
+  if (!expectedSecret || !constantTimeEquals_(expectedSecret, suppliedSecret)) {
+    return { ok: false, error: 'Unauthorised' };
+  }
+
+  const householdId = String(payload.householdId || '').trim();
+  const guestListSide = String(payload.guestListSide || '').trim();
+  const submittedMembers = payload.members;
+  const submittedEventIds = payload.eventIds;
+
+  if (!householdId || !['bride', 'groom'].includes(guestListSide) ||
+      !Array.isArray(submittedMembers) || !submittedMembers.length ||
+      submittedMembers.length > 30 || !Array.isArray(submittedEventIds) ||
+      submittedEventIds.length > 30) {
+    return { ok: false, error: 'Please check the household details and try again.' };
+  }
+
+  const cleanMembers = [];
+  const seenGuestIds = {};
+  for (let i = 0; i < submittedMembers.length; i++) {
+    const member = submittedMembers[i];
+    if (!member || typeof member !== 'object' || Array.isArray(member)) {
+      return { ok: false, error: 'Invalid household member details.' };
+    }
+    const guestId = String(member.guestId || '').trim();
+    const fullName = String(member.fullName || '').trim().replace(/\\s+/g, ' ');
+    if (fullName.length < 2 || fullName.length > 120 || (guestId && seenGuestIds[guestId])) {
+      return { ok: false, error: 'Each guest must have a unique ID and a name between 2 and 120 characters.' };
+    }
+    if (guestId) seenGuestIds[guestId] = true;
+    cleanMembers.push({ guestId: guestId, fullName: fullName });
+  }
+
+  const cleanEventIds = [];
+  const seenEventIds = {};
+  for (let i = 0; i < submittedEventIds.length; i++) {
+    const eventId = String(submittedEventIds[i] || '').trim();
+    if (!eventId || seenEventIds[eventId]) return { ok: false, error: 'Invalid or duplicate event assignment.' };
+    seenEventIds[eventId] = true;
+    cleanEventIds.push(eventId);
+  }
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const householdSheet = getSpreadsheet_().getSheetByName(SHEETS.households);
+    const guestSheet = getSpreadsheet_().getSheetByName(SHEETS.guests);
+    const assignmentSheet = getSpreadsheet_().getSheetByName(SHEETS.householdEvents);
+    const householdRows = getRows_(SHEETS.households);
+    const household = householdRows.find(function (row) { return row.householdId === householdId; });
+    if (!household || !isTrue_(household.active)) {
+      return { ok: false, error: 'Household not found.' };
+    }
+
+    const activeEvents = getRows_(SHEETS.events).filter(function (row) {
+      return isTrue_(row.active);
+    });
+    const allowedEventIds = {};
+    activeEvents.forEach(function (event) { allowedEventIds[event.eventId] = true; });
+    if (cleanEventIds.some(function (eventId) { return !allowedEventIds[eventId]; })) {
+      return { ok: false, error: 'One or more selected events are no longer available.' };
+    }
+
+    const existingGuests = getRows_(SHEETS.guests);
+    const existingForHousehold = existingGuests.filter(function (guest) {
+      return guest.householdId === householdId;
+    });
+    const existingById = {};
+    existingForHousehold.forEach(function (guest) { existingById[guest.guestId] = guest; });
+
+    for (let i = 0; i < cleanMembers.length; i++) {
+      const member = cleanMembers[i];
+      if (member.guestId && !existingById[member.guestId]) {
+        return { ok: false, error: 'A submitted guest does not belong to this household.' };
+      }
+    }
+
+    const retainedIds = {};
+    cleanMembers.forEach(function (member) {
+      if (member.guestId) retainedIds[member.guestId] = true;
+    });
+
+    const now = new Date();
+    const allGuestValues = guestSheet.getDataRange().getValues();
+    const guestHeaders = allGuestValues[0];
+    const guestIndex = {};
+    guestHeaders.forEach(function (header, index) { guestIndex[header] = index; });
+
+    existingForHousehold.forEach(function (guest) {
+      if (!retainedIds[guest.guestId] && isTrue_(guest.active)) {
+        const rowIndex = allGuestValues.findIndex(function (row, index) {
+          return index > 0 && row[guestIndex.guestId] === guest.guestId;
+        });
+        if (rowIndex > 0) guestSheet.getRange(rowIndex + 1, guestIndex.active + 1).setValue(false);
+      }
+    });
+
+    const activeIds = [];
+    cleanMembers.forEach(function (member) {
+      let guestId = member.guestId;
+      if (guestId) {
+        const rowIndex = allGuestValues.findIndex(function (row, index) {
+          return index > 0 && row[guestIndex.guestId] === guestId;
+        });
+        const rowNumber = rowIndex + 1;
+        guestSheet.getRange(rowNumber, guestIndex.fullName + 1).setValue(member.fullName);
+        guestSheet.getRange(rowNumber, guestIndex.active + 1).setValue(true);
+      } else {
+        guestId = 'G-' + Utilities.getUuid().replace(/-/g, '').toUpperCase();
+        guestSheet.appendRow([guestId, householdId, member.fullName, true]);
+      }
+      activeIds.push(guestId);
+    });
+
+    if (activeIds.indexOf(household.registrantGuestId) === -1) {
+      const householdValues = householdSheet.getDataRange().getValues();
+      const headers = householdValues[0];
+      const idColumn = headers.indexOf('householdId');
+      const registrantColumn = headers.indexOf('registrantGuestId');
+      const rowIndex = householdValues.findIndex(function (row, index) {
+        return index > 0 && row[idColumn] === householdId;
+      });
+      householdSheet.getRange(rowIndex + 1, registrantColumn + 1).setValue(activeIds[0]);
+    }
+
+    const householdValues = householdSheet.getDataRange().getValues();
+    const householdHeaders = householdValues[0];
+    const sideColumn = householdHeaders.indexOf('guestListSide');
+    const householdIdColumn = householdHeaders.indexOf('householdId');
+    const householdRowIndex = householdValues.findIndex(function (row, index) {
+      return index > 0 && row[householdIdColumn] === householdId;
+    });
+    householdSheet.getRange(householdRowIndex + 1, sideColumn + 1).setValue(guestListSide);
+
+    const assignmentValues = assignmentSheet.getDataRange().getValues();
+    const retainedAssignments = [assignmentValues[0]];
+    for (let i = 1; i < assignmentValues.length; i++) {
+      if (assignmentValues[i][0] !== householdId) retainedAssignments.push(assignmentValues[i]);
+    }
+    assignmentSheet.clearContents();
+    assignmentSheet.getRange(1, 1, retainedAssignments.length, 2).setValues(retainedAssignments);
+    if (cleanEventIds.length) {
+      assignmentSheet.getRange(assignmentSheet.getLastRow() + 1, 1, cleanEventIds.length, 2)
+        .setValues(cleanEventIds.map(function (eventId) { return [householdId, eventId]; }));
+    }
+
+    audit_('ADMIN_HOUSEHOLD_UPDATED', householdId, '', 'Side updated; active members: ' + activeIds.length + '; event assignments: ' + cleanEventIds.length);
+  } finally {
+    lock.releaseLock();
+  }
+
+  return adminHouseholds_({ adminSecret: suppliedSecret });
 }
 
 function constantTimeEquals_(left, right) {
