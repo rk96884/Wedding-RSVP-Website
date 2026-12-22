@@ -293,7 +293,7 @@ function adminHouseholds_(payload) {
     };
   });
 
-  return { ok: true, households: result };
+  return { ok: true, households: result, activeEvents: events.map(function (event) { return { eventId: event.eventId, name: event.name, date: event.date || '' }; }) };
 }
 
 
