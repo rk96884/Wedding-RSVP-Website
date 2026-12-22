@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CalendarDays, ClipboardList, Users, UserRound, RefreshCw, ShieldCheck } from 'lucide-react';
+import { CalendarDays, ClipboardList, Users, UserRound, RefreshCw, ShieldCheck, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import './admin.css';
 
 type Household = {
@@ -33,6 +33,9 @@ export default function AdminPage() {
   const [householdsError, setHouseholdsError] = useState('');
   const [householdSearch, setHouseholdSearch] = useState('');
   const [householdSide, setHouseholdSide] = useState<'all' | 'bride' | 'groom'>('all');
+  const [householdPage, setHouseholdPage] = useState(1);
+  const [expandedHousehold, setExpandedHousehold] = useState<string | null>(null);
+  const householdsPerPage = 10;
 
   const loadOverview = async () => {
     setLoading(true);
@@ -167,6 +170,7 @@ const loadHouseholds = async () => {
         </section>
 
 
+
         <section className="admin-households">
           <div className="admin-section-heading">
             <div>
@@ -175,67 +179,81 @@ const loadHouseholds = async () => {
               <p>Search households, review their members and check their event invitations.</p>
             </div>
           </div>
-          <div className="admin-household-tools">
-            <label className="admin-search-label">
-              <span>Search households or guests</span>
-              <input type="search" value={householdSearch} onChange={(event) => setHouseholdSearch(event.target.value)} placeholder="Enter a name…" />
-            </label>
-            <label className="admin-filter-label">
-              <span>Guest list</span>
-              <select value={householdSide} onChange={(event) => setHouseholdSide(event.target.value as 'all' | 'bride' | 'groom')}>
-                <option value="all">Both guest lists</option>
-                <option value="bride">Riya's guests</option>
-                <option value="groom">Guvraj's guests</option>
-              </select>
-            </label>
-            <span className="admin-household-count">{households.filter((household) => {
-              const term = householdSearch.trim().toLowerCase();
+          {(() => {
+            const term = householdSearch.trim().toLowerCase();
+            const filteredHouseholds = households.filter((household) => {
               const sideMatch = householdSide === 'all' || household.guestListSide === householdSide;
-              const searchMatch = !term || household.members.some((member) => member.fullName.toLowerCase().includes(term)) || household.householdId.toLowerCase().includes(term);
+              const searchMatch = !term
+                || household.members.some((member) => member.fullName.toLowerCase().includes(term))
+                || household.householdId.toLowerCase().includes(term);
               return sideMatch && searchMatch;
-            }).length} households</span>
-          </div>
-          {householdsLoading && <div className="admin-message">Loading households…</div>}
-          {householdsError && <div className="admin-error" role="alert">{householdsError}</div>}
-          {!householdsLoading && !householdsError && (
-            <div className="admin-household-list">
-              {households.filter((household) => {
-                const term = householdSearch.trim().toLowerCase();
-                const sideMatch = householdSide === 'all' || household.guestListSide === householdSide;
-                const searchMatch = !term || household.members.some((member) => member.fullName.toLowerCase().includes(term)) || household.householdId.toLowerCase().includes(term);
-                return sideMatch && searchMatch;
-              }).map((household) => (
-                <article className="admin-household-card" key={household.householdId}>
-                  <div className="admin-household-heading">
-                    <div>
-                      <span className={'admin-household-side is-' + household.guestListSide}>{household.guestListSide === 'bride' ? "Riya's guest list" : "Guvraj's guest list"}</span>
-                      <h3>{household.members[0]?.fullName || 'Unnamed household'}</h3>
-                      <small>{household.householdId}</small>
-                    </div>
-                    <strong>{household.members.length} {household.members.length === 1 ? 'guest' : 'guests'}</strong>
+            });
+            const pageCount = Math.max(1, Math.ceil(filteredHouseholds.length / householdsPerPage));
+            const safePage = Math.min(householdPage, pageCount);
+            const pageHouseholds = filteredHouseholds.slice((safePage - 1) * householdsPerPage, safePage * householdsPerPage);
+            return <>
+              <div className="admin-household-tools">
+                <label className="admin-search-label">
+                  <span>Search households or guests</span>
+                  <input type="search" value={householdSearch} onChange={(event) => { setHouseholdSearch(event.target.value); setHouseholdPage(1); setExpandedHousehold(null); }} placeholder="Enter a name…" />
+                </label>
+                <label className="admin-filter-label">
+                  <span>Guest list</span>
+                  <select value={householdSide} onChange={(event) => { setHouseholdSide(event.target.value as 'all' | 'bride' | 'groom'); setHouseholdPage(1); setExpandedHousehold(null); }}>
+                    <option value="all">Both guest lists</option>
+                    <option value="bride">Riya's guests</option>
+                    <option value="groom">Guvraj's guests</option>
+                  </select>
+                </label>
+                <span className="admin-household-count">{filteredHouseholds.length} households</span>
+              </div>
+              {householdsLoading && <div className="admin-message">Loading households…</div>}
+              {householdsError && <div className="admin-error" role="alert">{householdsError}</div>}
+              {!householdsLoading && !householdsError && <>
+                <div className="admin-household-list">
+                  {pageHouseholds.map((household) => {
+                    const expanded = expandedHousehold === household.householdId;
+                    return (
+                      <article className={`admin-household-row${expanded ? ' is-expanded' : ''}`} key={household.householdId}>
+                        <button className="admin-household-toggle" type="button" aria-expanded={expanded} onClick={() => setExpandedHousehold(expanded ? null : household.householdId)}>
+                          <span className="admin-household-main">
+                            <span className={'admin-household-side is-' + household.guestListSide}>{household.guestListSide === 'bride' ? "Riya's guest list" : "Guvraj's guest list"}</span>
+                            <strong>{household.members[0]?.fullName || 'Unnamed household'}</strong>
+                            <small>{household.householdId}</small>
+                          </span>
+                          <span className="admin-household-summary">{household.members.length} {household.members.length === 1 ? 'guest' : 'guests'} · {household.invitedEvents.length} {household.invitedEvents.length === 1 ? 'event' : 'events'}</span>
+                          <ChevronDown className={expanded ? 'is-rotated' : ''} size={18} />
+                        </button>
+                        {expanded && <div className="admin-household-expanded">
+                          <div className="admin-household-detail">
+                            <h4>Household members</h4>
+                            <ul>{household.members.map((member) => <li key={member.guestId}>{member.fullName}</li>)}</ul>
+                          </div>
+                          <div className="admin-household-detail">
+                            <h4>Invited events ({household.invitedEvents.length})</h4>
+                            <div className="admin-invited-events">
+                              {household.invitedEvents.map((event) => <span key={event.eventId}>{event.name}</span>)}
+                              {household.invitedEvents.length === 0 && <span>No event invitations assigned</span>}
+                            </div>
+                          </div>
+                        </div>}
+                      </article>
+                    );
+                  })}
+                  {filteredHouseholds.length === 0 && <p className="admin-empty-events">No households match your search.</p>}
+                </div>
+                {filteredHouseholds.length > 0 && <nav className="admin-pagination" aria-label="Household pages">
+                  <span>Showing {(safePage - 1) * householdsPerPage + 1}–{Math.min(safePage * householdsPerPage, filteredHouseholds.length)} of {filteredHouseholds.length} households</span>
+                  <div>
+                    <button type="button" onClick={() => { setHouseholdPage(Math.max(1, safePage - 1)); setExpandedHousehold(null); }} disabled={safePage === 1}><ChevronLeft size={15} /> Previous</button>
+                    <strong>Page {safePage} of {pageCount}</strong>
+                    <button type="button" onClick={() => { setHouseholdPage(Math.min(pageCount, safePage + 1)); setExpandedHousehold(null); }} disabled={safePage === pageCount}>Next <ChevronRight size={15} /></button>
                   </div>
-                  <div className="admin-household-detail">
-                    <h4>Household members</h4>
-                    <ul>{household.members.map((member) => <li key={member.guestId}>{member.fullName}</li>)}</ul>
-                  </div>
-                  <div className="admin-household-detail">
-                    <h4>Invited events ({household.invitedEvents.length})</h4>
-                    <div className="admin-invited-events">
-                      {household.invitedEvents.map((event) => <span key={event.eventId}>{event.name}</span>)}
-                      {household.invitedEvents.length === 0 && <span>No event invitations assigned</span>}
-                    </div>
-                  </div>
-                </article>
-              ))}
-              {households.filter((household) => {
-                const term = householdSearch.trim().toLowerCase();
-                const sideMatch = householdSide === 'all' || household.guestListSide === householdSide;
-                const searchMatch = !term || household.members.some((member) => member.fullName.toLowerCase().includes(term)) || household.householdId.toLowerCase().includes(term);
-                return sideMatch && searchMatch;
-              }).length === 0 && <p className="admin-empty-events">No households match your search.</p>}
-            </div>
-          )}
-          <button className="admin-refresh admin-household-refresh" type="button" onClick={() => void loadHouseholds()} disabled={householdsLoading}>
+                </nav>}
+              </>}
+            </>;
+          })()}
+          <button className="admin-refresh admin-household-refresh" type="button" onClick={() => { setHouseholdPage(1); void loadHouseholds(); }} disabled={householdsLoading}>
             <RefreshCw size={15} /> Refresh households
           </button>
         </section>
