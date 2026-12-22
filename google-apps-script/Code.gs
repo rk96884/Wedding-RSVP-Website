@@ -329,7 +329,7 @@ function adminUpdateHousehold_(payload) {
       return { ok: false, error: 'Invalid household member details.' };
     }
     const guestId = String(member.guestId || '').trim();
-    const fullName = String(member.fullName || '').trim().replace(/\\s+/g, ' ');
+    const fullName = String(member.fullName || '').trim().replace(/\s+/g, ' ');
     if (fullName.length < 2 || fullName.length > 120 || (guestId && seenGuestIds[guestId])) {
       return { ok: false, error: 'Each guest must have a unique ID and a name between 2 and 120 characters.' };
     }
