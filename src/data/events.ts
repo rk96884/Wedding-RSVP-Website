@@ -1,5 +1,5 @@
 export type WeddingEvent = {
-  id: 'jaggo' | 'anand-karaj' | 'reception';
+  id: string;
   eyebrow: string;
   title: string;
   date: string;
