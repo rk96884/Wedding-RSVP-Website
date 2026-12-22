@@ -5,7 +5,12 @@ interface Env {
   RSVP_ADMIN_API_SECRET: string;
   CF_ACCESS_TEAM_DOMAIN: string;
   CF_ACCESS_AUD: string;
-  ADMIN_EMAILS: string;
+  ADMIN_EMAILS?: string;
+  LOCAL_ADMIN_MOCK_MODE?: string;
+  RSVP_API_URL?: string;
+  RSVP_ADMIN_API_SECRET?: string;
+  CF_ACCESS_TEAM_DOMAIN?: string;
+  CF_ACCESS_AUD?: string;
 }
 
 interface Overview {
@@ -33,6 +38,25 @@ const json = (data: unknown, status = 200) =>
 
 export async function onRequestPost({ request, env }: { request: Request; env: Env }): Promise<Response> {
   try {
+    // Explicit local preview only: enabled via an uncommitted .dev.vars file,
+    // and restricted to localhost. It never contacts the guest workbook.
+    const hostname = new URL(request.url).hostname;
+    if (env.LOCAL_ADMIN_MOCK_MODE === 'true' && (hostname === 'localhost' || hostname === '127.0.0.1')) {
+      const overview: Overview = {
+        households: 3,
+        brideHouseholds: 2,
+        groomHouseholds: 1,
+        guests: 6,
+        activeEvents: 5,
+        expectedResponses: 16,
+        submittedResponses: 7,
+        outstandingResponses: 9,
+        rsvpEnabled: true,
+        deadline: '2027-09-01',
+      };
+      return json({ ok: true, mock: true, overview });
+    }
+
     if (
       !env.RSVP_API_URL ||
       !env.RSVP_ADMIN_API_SECRET ||
@@ -54,7 +78,7 @@ export async function onRequestPost({ request, env }: { request: Request; env: E
     });
 
     const email = typeof payload.email === 'string' ? payload.email.trim().toLowerCase() : '';
-    const allowedEmails = env.ADMIN_EMAILS.split(',').map((value) => value.trim().toLowerCase()).filter(Boolean);
+    const allowedEmails = (env.ADMIN_EMAILS || '').split(',').map((value) => value.trim().toLowerCase()).filter(Boolean);
     if (!email || !allowedEmails.includes(email)) {
       return json({ ok: false, error: 'You are not authorised to access the admin dashboard.' }, 403);
     }
