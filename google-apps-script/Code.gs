@@ -185,45 +185,53 @@ function adminOverview_(payload) {
     }
   });
 
-  const eventOverview = events.map(function (event) {
-    const invitedHouseholdIds = {};
-    let invitedGuests = 0;
-    householdEvents.forEach(function (assignment) {
-      if (assignment.eventId === event.eventId && activeHouseholdIds[assignment.householdId]) {
-        invitedHouseholdIds[assignment.householdId] = true;
-        invitedGuests += guestsByHousehold[assignment.householdId] || 0;
-      }
-    });
+  const eventOverview = [];
+  ['bride', 'groom'].forEach(function (guestListSide) {
+    events.forEach(function (event) {
+      const invitedHouseholdIds = {};
+      let invitedGuests = 0;
+      householdEvents.forEach(function (assignment) {
+        const household = households.find(function (row) {
+          return row.householdId === assignment.householdId && row.guestListSide === guestListSide;
+        });
+        if (assignment.eventId === event.eventId && household) {
+          invitedHouseholdIds[assignment.householdId] = true;
+          invitedGuests += guestsByHousehold[assignment.householdId] || 0;
+        }
+      });
 
-    let submitted = 0;
-    let attending = 0;
-    let notAttending = 0;
-    responses.forEach(function (row) {
-      if (
-        row.eventId === event.eventId &&
-        invitedHouseholdIds[row.householdId] &&
-        validGuestIds[row.guestId] &&
-        validHouseholdIds[row.householdId] &&
-        (row.attendance === 'yes' || row.attendance === 'no')
-      ) {
-        submitted++;
-        if (row.attendance === 'yes') attending++;
-        if (row.attendance === 'no') notAttending++;
-      }
-    });
+      if (!invitedGuests) return;
 
-    return {
-      eventId: event.eventId,
-      name: event.name,
-      date: event.date || '',
-      hostSide: event.hostSide || '',
-      invitedHouseholds: Object.keys(invitedHouseholdIds).length,
-      invitedGuests: invitedGuests,
-      submittedResponses: submitted,
-      outstandingResponses: Math.max(0, invitedGuests - submitted),
-      attending: attending,
-      notAttending: notAttending
-    };
+      let submitted = 0;
+      let attending = 0;
+      let notAttending = 0;
+      responses.forEach(function (row) {
+        if (
+          row.eventId === event.eventId &&
+          invitedHouseholdIds[row.householdId] &&
+          validGuestIds[row.guestId] &&
+          validHouseholdIds[row.householdId] &&
+          (row.attendance === 'yes' || row.attendance === 'no')
+        ) {
+          submitted++;
+          if (row.attendance === 'yes') attending++;
+          if (row.attendance === 'no') notAttending++;
+        }
+      });
+
+      eventOverview.push({
+        eventId: event.eventId,
+        guestListSide: guestListSide,
+        name: event.name,
+        date: event.date || '',
+        invitedHouseholds: Object.keys(invitedHouseholdIds).length,
+        invitedGuests: invitedGuests,
+        submittedResponses: submitted,
+        outstandingResponses: Math.max(0, invitedGuests - submitted),
+        attending: attending,
+        notAttending: notAttending
+      });
+    });
   });
 
   return {
