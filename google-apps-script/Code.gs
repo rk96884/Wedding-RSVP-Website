@@ -351,7 +351,7 @@ function isRsvpOpen_() {
 
   // Accept only a real calendar date in YYYY-MM-DD format.
   const deadline = String(getSetting_('RSVP_DEADLINE')).trim();
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(deadline)) return false;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(deadline)) return false;
 
   const parts = deadline.split('-').map(Number);
   const deadlineDate = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
