@@ -1,7 +1,7 @@
 import { useState, type Dispatch, type FormEvent, type SetStateAction } from 'react';
-import { ArrowDown, ArrowRight, CalendarDays, ChevronLeft, MapPin, Menu, ShieldCheck, X } from 'lucide-react';
+import { ArrowDown, ArrowRight, CalendarDays, CheckCircle2, ChevronLeft, MapPin, Menu, ShieldCheck, X } from 'lucide-react';
 import { events, weddingDetails, type WeddingEvent } from './data/events';
-import { lookupHousehold, type HouseholdLookup, type LookupSuccess } from './services/rsvpApi';
+import { lookupHousehold, submitHouseholdRsvp, type HouseholdLookup, type LookupSuccess } from './services/rsvpApi';
 
 type Page = 'home' | WeddingEvent['id'] | 'rsvp';
 type Attendance = 'yes' | 'no' | '';
@@ -86,6 +86,8 @@ function RsvpPage({ household, sessionToken, responses, setResponses, onHousehol
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
   const [rsvpOpen, setRsvpOpen] = useState(true);
 
   const lookup = async (event: FormEvent<HTMLFormElement>) => {
@@ -110,15 +112,40 @@ function RsvpPage({ household, sessionToken, responses, setResponses, onHousehol
     });
   };
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!household || !sessionToken || !rsvpOpen) return;
-    const incomplete = household.members.some((guest) => household.events.some((invitedEvent) => !responses[`${guest.id}:${invitedEvent.eventId}`]?.attendance));
+    if (!household || !sessionToken || !rsvpOpen || submitting) return;
+
+    const incomplete = household.members.some((guest) =>
+      household.events.some((invitedEvent) => !responses[`${guest.id}:${invitedEvent.eventId}`]?.attendance),
+    );
     if (incomplete) {
       setError('Please select Yes or No for every event shown for each household member.');
       return;
     }
-    setError('The connection to the RSVP submission service will be enabled in the next step.');
+
+    setError('');
+    setSubmitting(true);
+    try {
+      const attendance = household.members.flatMap((guest) =>
+        household.events.map((invitedEvent) => ({
+          guestId: guest.id,
+          eventId: invitedEvent.eventId,
+          attendance: responses[`${guest.id}:${invitedEvent.eventId}`].attendance as 'yes' | 'no',
+        })),
+      );
+      const dietary = household.members.map((guest) => ({
+        guestId: guest.id,
+        allergies: (responses[guest.id]?.allergies ?? '').trim(),
+      }));
+
+      await submitHouseholdRsvp(sessionToken, attendance, dietary);
+      setSubmitted(true);
+    } catch (submitError) {
+      setError(submitError instanceof Error ? submitError.message : 'We could not save your RSVP. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return <section className="rsvp-intro section-wrap">
@@ -136,7 +163,12 @@ function RsvpPage({ household, sessionToken, responses, setResponses, onHousehol
       <div className="household-heading"><div><p className="eyebrow">INVITATION FOUND</p><h2>Welcome, {household.registrant}</h2><p>{household.members.length} household members included</p></div>
         <button className="back-link" type="button" onClick={() => { onClearHousehold(); setError(''); }}> <ChevronLeft size={16} /> Change details</button></div>
       {!rsvpOpen ? <div className="rsvp-closed"><strong>Online RSVPs have now closed.</strong><span>Please contact the wedding hosts if you need to make a change.</span></div> :
-        <form className="responses-form" onSubmit={submit}>
+        {submitted ? <div className="rsvp-success">
+          <CheckCircle2 size={34} />
+          <h2>Thank you for responding</h2>
+          <p>Your household RSVP has been saved successfully. You can return using the same invitation details to review or amend your responses before the deadline.</p>
+          <button className="button-gold" type="button" onClick={() => setSubmitted(false)}>Review responses</button>
+        </div> : <form className="responses-form" onSubmit={submit}>
           {household.members.map((guest) => <article className="guest-response-card" key={guest.id}>
             <h3>{guest.name}</h3>
             {household.events.map((invitedEvent) => {
@@ -156,7 +188,7 @@ function RsvpPage({ household, sessionToken, responses, setResponses, onHousehol
           </article>)}
           {error && <p className="form-error" role="alert">{error}</p>}
           <p className="form-hint">You can return using the same name and household code to amend your response before 1 September 2027.</p>
-          <button className="button-gold submit-rsvp" type="submit">Review household RSVP <ArrowRight size={16} /></button>
+          <button className="button-gold submit-rsvp" type="submit" disabled={submitting}>{submitting ? 'Saving your RSVP…' : <>Submit household RSVP <ArrowRight size={16} /></>}</button>
         </form>}
     </>}
     {household && <div className="rsvp-notice"><CalendarDays size={20} /><div><strong>Kindly respond by {new Date(`${weddingDetails.rsvpDeadline}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</strong><span>This is a provisional date and may be updated by the hosts.</span></div></div>}
