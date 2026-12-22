@@ -93,6 +93,7 @@ function RsvpPage({ household, sessionToken, responses, setResponses, onHousehol
   const lookup = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError('');
+    setSubmitted(false);
     setLoading(true);
     try {
       const result = await lookupHousehold(name, code);
