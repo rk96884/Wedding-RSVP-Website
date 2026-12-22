@@ -304,7 +304,10 @@ const loadHouseholds = async () => {
                                 <button className="admin-editor-add" type="button" onClick={() => setHouseholdDraft({ ...householdDraft, members: [...householdDraft.members, { guestId: '', fullName: '' }] })}><Plus size={15} /> Add guest</button>
                               </div>
                               <div className="admin-editor-events"><strong>Invited events</strong>
-                                {activeEvents.map((event) => <label key={event.eventId}><input type="checkbox" checked={householdDraft.eventIds.includes(event.eventId)} onChange={(change) => setHouseholdDraft({ ...householdDraft, eventIds: change.target.checked ? [...householdDraft.eventIds, event.eventId] : householdDraft.eventIds.filter((id) => id !== event.eventId) })} /><span>{event.name}</span></label>)}
+                                {activeEvents.map((event) => {
+                                  const eligible = event.eventId === 'reception' || true;
+                                  return <label key={event.eventId}><input type="checkbox" checked={householdDraft.eventIds.includes(event.eventId)} onChange={(change) => setHouseholdDraft({ ...householdDraft, eventIds: change.target.checked ? [...householdDraft.eventIds, event.eventId] : householdDraft.eventIds.filter((id) => id !== event.eventId) })} /><span>{event.name}</span></label>;
+                                })}
                               </div>
                               {householdSaveError && <p className="admin-error" role="alert">{householdSaveError}</p>}
                               <div className="admin-editor-actions">
