@@ -8,7 +8,7 @@ type Household = {
   members: Array<{ guestId: string; fullName: string }>;
   invitedEvents: Array<{ eventId: string; name: string; date: string }>;
 };
-type AdminEvent = { eventId: string; name: string; date: string };
+type AdminEvent = { eventId: string; name: string; date: string; hostSide: 'bride' | 'groom' | 'both' };
 type HouseholdDraft = { householdId: string; guestListSide: 'bride' | 'groom'; members: Array<{ guestId: string; fullName: string }>; eventIds: string[] };
 
 type Overview = {
@@ -305,7 +305,8 @@ const loadHouseholds = async () => {
                               </div>
                               <div className="admin-editor-events"><strong>Invited events</strong>
                                 {activeEvents.map((event) => {
-                                  return <label key={event.eventId}><input type="checkbox" checked={householdDraft.eventIds.includes(event.eventId)} onChange={(change) => setHouseholdDraft({ ...householdDraft, eventIds: change.target.checked ? [...householdDraft.eventIds, event.eventId] : householdDraft.eventIds.filter((id) => id !== event.eventId) })} /><span>{event.name}</span></label>;
+                                  const eligible = event.hostSide === 'both' || event.hostSide === householdDraft.guestListSide;
+                                  return <label key={event.eventId}><input type="checkbox" checked={householdDraft.eventIds.includes(event.eventId)} disabled={!eligible} onChange={(change) => setHouseholdDraft({ ...householdDraft, eventIds: change.target.checked ? [...householdDraft.eventIds, event.eventId] : householdDraft.eventIds.filter((id) => id !== event.eventId) })} /><span>{event.name}</span></label>;
                                 })}
                               </div>
                               {householdSaveError && <p className="admin-error" role="alert">{householdSaveError}</p>}
