@@ -13,6 +13,7 @@ type Overview = {
   outstandingResponses: number;
   rsvpEnabled: boolean;
   deadline: string;
+  eventOverview: Array<{ eventId: string; name: string; date: string; hostSide: string; invitedHouseholds: number; invitedGuests: number; submittedResponses: number; outstandingResponses: number; attending: number; notAttending: number }>;
 };
 
 export default function AdminPage() {
@@ -46,7 +47,7 @@ export default function AdminPage() {
 
   useEffect(() => { void loadOverview(); }, []);
 
-  const deadline = overview?.deadline
+  const formatDate = (value: string) => value\n    ? new Date(`${value}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })\n    : 'Date to be confirmed';\n\n  const deadline = overview?.deadline
     ? new Date(`${overview.deadline}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
     : 'Not configured';
 
@@ -71,6 +72,49 @@ export default function AdminPage() {
           <article className="admin-stat"><UserRound /><strong>{overview.guests}</strong><span>Guests</span><small>Across both guest lists</small></article>
           <article className="admin-stat"><CalendarDays /><strong>{overview.activeEvents}</strong><span>Active events</span><small>Configured in the workbook</small></article>
           <article className="admin-stat"><ClipboardList /><strong>{overview.submittedResponses} / {overview.expectedResponses}</strong><span>Attendance responses</span><small>{overview.outstandingResponses} outstanding</small></article>
+        </section>
+
+        <section className="admin-events">
+          <div className="admin-section-heading">
+            <div>
+              <p className="admin-eyebrow">EVENT OVERVIEW</p>
+              <h2>RSVP progress by event</h2>
+              <p>Attendance responses across each invited guest list.</p>
+            </div>
+          </div>
+          <div className="admin-event-list">
+            {overview.eventOverview.map((event) => {
+              const progress = event.invitedGuests > 0
+                ? Math.round((event.submittedResponses / event.invitedGuests) * 100)
+                : 0;
+              const hostLabel = event.hostSide === 'both'
+                ? 'Both sides'
+                : event.hostSide === 'bride' ? "Riya's guests" : "Guvraj's guests";
+              return (
+                <article className="admin-event" key={event.eventId}>
+                  <div className="admin-event-top">
+                    <div>
+                      <h3>{event.name}</h3>
+                      <p>{formatDate(event.date)} · {hostLabel}</p>
+                    </div>
+                    <strong>{event.submittedResponses} / {event.invitedGuests}</strong>
+                  </div>
+                  <div className="admin-progress-track" role="progressbar" aria-label={`Response progress for ${event.name}`} aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
+                    <span style={{ width: `${progress}%` }} />
+                  </div>
+                  <div className="admin-event-meta">
+                    <span>{progress}% responded</span>
+                    <span>{event.outstandingResponses} outstanding</span>
+                  </div>
+                  <div className="admin-event-breakdown">
+                    <span><strong>{event.attending}</strong> attending</span>
+                    <span><strong>{event.notAttending}</strong> unable to attend</span>
+                    <span><strong>{event.invitedHouseholds}</strong> households invited</span>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
         </section>
 
         <section className="admin-panel">
