@@ -175,7 +175,12 @@ const loadHouseholds = async () => {
           <div className="admin-side-columns">
             {([
               { side: 'bride' as const, title: "Riya's guest list", subtitle: 'Bride', events: overview.eventOverview.filter((event) => event.guestListSide === 'bride') },
-              { side: 'groom' as const, title: "Guvraj's guest list", subtitle: 'Groom', events: overview.eventOverview.filter((event) => event.guestListSide === 'groom') },
+              { side: 'groom' as const, title: "Guvraj's guest list", subtitle: 'Groom', events: overview.eventOverview
+                .filter((event) => event.guestListSide === 'groom')
+                .sort((a, b) => {
+                  const sharedEventIds = new Set(['anand-karaj', 'reception']);
+                  return Number(sharedEventIds.has(a.eventId)) - Number(sharedEventIds.has(b.eventId));
+                }) },
             ]).map((group) => (
               <div className={`admin-side-column admin-side-${group.side}`} key={group.side}>
                 <div className="admin-side-heading">
